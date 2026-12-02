@@ -16,6 +16,23 @@
   --font-title: "Space Mono", monospace;
 }
 
+@media (max-width: 768px) {
+  body {
+    margin: 0;
+    padding: 0;
+    background: #e8e9e4; /* Metti lo stesso colore grigio chiaro della finestra, oppure #fff */
+  }
+
+  /* Sostituisci .main-window con la classe/id del riquadro grigio esterno */
+  .main-window {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    border-radius: 0 !important;
+    min-height: 100vh;
+  }
+}
+
 * {
   box-sizing: border-box;
 }

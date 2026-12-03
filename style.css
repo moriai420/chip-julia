@@ -1168,3 +1168,99 @@ body.leopard-bg {
 
 /* Playlist: elimina brano aggiunto */
 .track-meta { display: flex; align-items: center; gap: 8px; }
+
+
+/* ==========================================
+   COOKING MAMA nell'arcade
+   ========================================== */
+.arcade-switcher { grid-template-columns: repeat(2, 1fr); }
+#mamaFrame { height: 620px; min-height: 560px; }
+
+/* ==========================================
+   DIARY (versione rifatta) - prefisso dy-
+   ========================================== */
+.dy-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 12px; }
+.dy-stat {
+  background: var(--lcd-bg); color: var(--lcd-text);
+  border: 2px solid var(--border-dark); border-radius: 6px;
+  box-shadow: inset 0 0 8px rgba(0, 0, 0, .5);
+  padding: 6px 4px; text-align: center; min-width: 0;
+}
+.dy-stat b { display: block; font-family: var(--font-title); font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dy-stat span { font-size: 9px; color: var(--pink-soft); }
+.dy-stat .dy-mood { font-size: 9px; padding: 1px 3px; background: transparent; border: 0; color: var(--lcd-text) !important; font-weight: 400 !important; }
+
+.dy-compose {
+  background: #fffdf3;
+  border: 2px solid var(--border-dark);
+  border-radius: 8px;
+  box-shadow: 3px 3px 0 var(--border-dark);
+  padding: 10px;
+  position: relative;
+}
+.dy-compose::before {
+  content: ""; position: absolute; top: -9px; left: 18px; width: 54px; height: 16px;
+  background: rgba(255, 79, 163, .55); border: 1px solid rgba(143, 15, 75, .35); transform: rotate(-3deg);
+}
+.dy-compose-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.dy-today { font-family: var(--font-title); font-weight: 700; font-size: 12px; text-transform: capitalize; }
+
+.dy-chip {
+  font-family: var(--font-title); font-size: 11px;
+  background: #e2e5df; color: var(--ink);
+  border: 2px solid var(--border-dark); border-radius: 999px;
+  padding: 4px 10px; cursor: pointer;
+  box-shadow: inset 1px 1px 0 #fff, 1px 1px 0 var(--border-dark);
+}
+.dy-chip.on, .dy-chip[aria-pressed="true"] { background: var(--pink); color: #fff; }
+
+.dy-paper {
+  background-color: #fffdf3;
+  background-image: repeating-linear-gradient(to bottom, transparent 0, transparent 21px, rgba(111, 211, 255, .55) 21px, rgba(111, 211, 255, .55) 22px);
+  line-height: 22px; padding-top: 4px;
+  border-left: 3px double #ff9ecb;
+}
+.dy-count { display: flex; justify-content: space-between; font-size: 10px; color: var(--ink-soft); }
+.dy-compose .diary-actions { flex-wrap: wrap; }
+.dy-compose .diary-actions .retro-btn[hidden] { display: none; }
+
+.dy-tools { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 14px 0 10px; }
+.dy-tools input[type="search"] { grid-column: 1 / -1; }
+.dy-tools .dy-chip { padding: 7px 10px; border-radius: 5px; }
+
+.dy-day {
+  font-family: var(--font-title); font-size: 11px; font-weight: 700; text-transform: capitalize;
+  color: var(--ink-soft); margin: 8px 0 2px; display: flex; align-items: center; gap: 8px;
+}
+.dy-day::after { content: ""; flex: 1; border-top: 2px dotted var(--border-dark); opacity: .35; }
+
+.dy-note { background: #fffdf3; border-left-width: 5px; padding: 9px 11px; position: relative; }
+.dy-note.is-fav { border-left-color: #ffb800; box-shadow: 2px 2px 0 rgba(255, 184, 0, .5); }
+.dy-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; min-width: 0; }
+.dy-time { font-size: 10px; color: var(--ink-soft); }
+.dy-mood {
+  font-size: 10px; font-weight: 700; padding: 2px 7px; border-radius: 999px;
+  border: 1px solid var(--border-dark); background: #ffe0ee; color: #8f0f4b;
+}
+.dy-m-chill { background: #dff3ff; color: #1b5d85; }
+.dy-m-happy { background: #fff5c2; color: #7a5b00; }
+.dy-m-over { background: #eadcff; color: #52308f; }
+.dy-m-power { background: #ffd9d9; color: #9a1a1a; }
+.dy-m-tired { background: #e6e8e3; color: #4e525c; }
+
+.dy-icon-btn { background: transparent; border: 0; font-size: 20px; line-height: 1; cursor: pointer; color: var(--ink-soft); padding: 0 2px; }
+.dy-icon-btn.on { color: #ffb800; }
+.dy-title { font-family: var(--font-title); font-weight: 700; font-size: 13px; margin: 2px 0 4px; }
+.dy-body { white-space: pre-wrap; word-break: break-word; font-size: 12px; line-height: 1.55; transition: filter .2s; }
+.dy-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; font-size: 10px; color: var(--ink-soft); }
+.dy-acts { display: flex; gap: 6px; align-items: center; }
+.dy-link { background: #e2e5df; color: var(--ink); border: 1px solid var(--border-dark); border-radius: 4px; padding: 2px 7px; font-family: var(--font-title); font-size: 11px; cursor: pointer; }
+
+.dy-blurred .dy-body, .dy-blurred .dy-title { filter: blur(6px); }
+.dy-blurred.dy-revealed .dy-body, .dy-blurred.dy-revealed .dy-title { filter: none; }
+.dy-blurred:not(.dy-revealed)::after {
+  content: "tocca per leggere"; position: absolute; left: 0; right: 0; top: 46%;
+  text-align: center; font-size: 10px; color: var(--ink-soft); pointer-events: none;
+}
+
+@media (max-width: 380px) { .dy-stats { grid-template-columns: repeat(2, 1fr); } }

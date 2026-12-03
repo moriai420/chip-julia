@@ -14,6 +14,7 @@
   <meta name="apple-mobile-web-app-title" content="JULIA'S" />
   <link rel="manifest" href="manifest.json" />
   <link rel="apple-touch-icon" href="assets/foto/icon-192.png" />
+  <link rel="stylesheet" href="meme/daily-meme.css?v=1" />
   <link rel="stylesheet" href="style.css" />
 </head>
 <body class="leopard-bg">
@@ -203,17 +204,18 @@
         </div>
       </section>
 
-      <!-- 4. ARCADE (PAC-MAN + TAMAGOTCHI + BOLLE) -->
+      <!-- 4. ARCADE (PAC-MAN + TAMAGOTCHI + BOLLE + COOKING MAMA) -->
       <section id="tab-arcade" class="panel">
         <div class="window-header">
           <span class="win-title">⚡ RETRO_ARCADE.ROM</span>
-          <span class="win-tag">3 GAMES</span>
+          <span class="win-tag">4 GAMES</span>
         </div>
         <div class="panel-body">
           <div class="arcade-switcher">
             <button type="button" class="retro-btn pink-accent active-sub" data-game="pacman">PAC-MAN</button>
             <button type="button" class="retro-btn green-accent" data-game="tama">TAMAGOTCHI</button>
             <button type="button" class="retro-btn" data-game="bubbles">BOLLE</button>
+            <button type="button" class="retro-btn pink-accent" data-game="mama">COOKING MAMA</button>
           </div>
 
           <!-- Game 1: Custom Pac-Man -->
@@ -246,6 +248,17 @@
             ></iframe>
           </div>
 
+          <!-- Game 4: Cooking Mama -->
+          <div id="game-mama" class="game-box">
+            <iframe
+              id="mamaFrame"
+              src="cooking-mama/mama.html"
+              title="Cooking Mama"
+              loading="lazy"
+              class="tama-iframe"
+            ></iframe>
+          </div>
+
           <!-- Game 3: Bubble wrap infinito -->
           <div id="game-bubbles" class="game-box">
             <div class="game-topbar">
@@ -270,7 +283,13 @@
             Resta salvato qui sul dispositivo e puoi eliminare qualsiasi nota quando vuoi.
           </p>
 
-          <div class="diary-form">
+          <div id="dyStats" class="dy-stats"></div>
+
+          <div class="diary-form dy-compose">
+            <div class="dy-compose-head">
+              <span id="dyToday" class="dy-today"></span>
+              <button type="button" id="dyPromptBtn" class="dy-chip">✦ spunto</button>
+            </div>
             <div class="mood-row">
               <label for="diaryMood">mood:</label>
               <select id="diaryMood" class="retro-select">
@@ -281,11 +300,21 @@
                 <option value="(￣_￣|||) tired">(￣_￣|||) tired</option>
               </select>
             </div>
-            <textarea id="diaryInput" rows="4" class="retro-textarea" placeholder="scrivi qui quello che ti va..."></textarea>
+            <input type="text" id="diaryTitle" class="retro-select" maxlength="60" placeholder="titolo (facoltativo)" />
+            <textarea id="diaryInput" rows="5" class="retro-textarea dy-paper" placeholder="scrivi qui quello che ti va..."></textarea>
+            <div class="dy-count"><span id="dyCount">0 parole</span><span id="dyDraft"></span></div>
             <div class="diary-actions">
               <button type="button" id="saveDiaryBtn" class="retro-btn green-accent">salva nota</button>
+              <button type="button" id="dyCancelBtn" class="retro-btn" hidden>annulla</button>
               <button type="button" id="exportDiaryBtn" class="retro-btn pink-accent">esporta .txt</button>
             </div>
+          </div>
+
+          <div class="dy-tools">
+            <input type="search" id="dySearch" class="retro-select" placeholder="cerca nel diario..." />
+            <select id="dyMoodFilter" class="retro-select" aria-label="filtra per mood"></select>
+            <button type="button" id="dyFavFilter" class="dy-chip" aria-pressed="false">★ preferite</button>
+            <button type="button" id="dyBlurBtn" class="dy-chip" aria-pressed="false">👁 privacy</button>
           </div>
 
           <div id="diaryEntries" class="diary-entries"></div>
@@ -510,5 +539,27 @@
     frameBarca.src = EMBED_BARCA;
   }
 </script>
+
+<!-- daily meme -->  
+<div class="dm-device">
+  <div class="dm-head"><span>☺ DAILY_MEME.JPG</span><span id="dmDate"></span></div>
+  <div id="dmStage" class="dm-stage"><p class="dm-msg">carico il meme...</p></div>
+  <div id="dmPlayer" class="dm-player" hidden>
+    <button id="dmPlay" type="button" class="dm-btn pink">▶ AUDIO</button>
+    <div class="dm-prog"><i id="dmProg"></i></div>
+    <audio id="dmAudio" preload="none"></audio>
+  </div>
+  <p id="dmDesc" class="dm-desc"></p>
+  <div class="dm-nav">
+    <button id="dmPrev" type="button" class="dm-btn">◀</button>
+    <button id="dmToday" type="button" class="dm-btn green">★ today</button>
+    <button id="dmRand" type="button" class="dm-btn">🎲</button>
+    <button id="dmNext" type="button" class="dm-btn">▶</button>
+  </div>
+  <p id="dmCount" class="dm-count"></p>
+</div>
+<script src="meme/config.js"></script>
+<script src="meme/bottone.js"></script>
+
 </body>
 </html>

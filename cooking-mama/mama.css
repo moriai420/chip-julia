@@ -1,0 +1,56 @@
+:root {
+  --panel: #eceee9;
+  --ink: #1e1f24;
+  --border: #2c2f36;
+  --pink: #ff4fa3;
+  --font-title: "Space Mono", monospace;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: transparent; }
+body {
+  padding: 6px;
+  display: flex;
+  justify-content: center;
+  font-family: var(--font-title);
+  color: var(--ink);
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.cm-device {
+  width: 100%;
+  max-width: 420px;
+  background: var(--panel);
+  border: 2px solid var(--border);
+  box-shadow: inset 1px 1px 0 #fff, 3px 3px 0 var(--border);
+  border-radius: 8px;
+  padding: 8px;
+}
+.cm-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+  font-size: 12px;
+  font-weight: 700;
+}
+.cm-top button {
+  font-family: var(--font-title);
+  font-size: 10px;
+  background: #e2e5df;
+  color: var(--ink);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 3px 8px;
+  cursor: pointer;
+}
+#cmCanvas {
+  width: 100%;
+  height: auto;
+  display: block;
+  border: 2px solid var(--border);
+  border-radius: 6px;
+  background: #fff3f8;
+  touch-action: none;
+  cursor: pointer;
+}

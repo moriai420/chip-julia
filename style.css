@@ -1268,7 +1268,7 @@ body.leopard-bg {
 .floating-meme-btn {
   position: fixed;
   right: 16px;
-  bottom: 84px; /* sopra la barra del browser su mobile */
+  bottom: 84px;
   z-index: 60;
   font-family: "Space Mono", monospace;
   font-weight: 700;
@@ -1286,7 +1286,7 @@ body.leopard-bg {
   position: fixed;
   inset: 0;
   z-index: 70;
-  background: rgba(30, 31, 36, 0.35);
+  background: rgba(30, 31, 36, 0.45);
   display: none;
   align-items: flex-end;
   justify-content: flex-end;
@@ -1297,30 +1297,14 @@ body.leopard-bg {
   display: flex;
 }
 
-.meme-popup {
-  position: relative;
+.meme-popup-device {
   width: 100%;
-  max-width: 440px;
-  height: min(76vh, 640px);
-  background: #eceee9;
-  border: 2px solid #2c2f36;
-  box-shadow: 3px 3px 0 #2c2f36;
-  border-radius: 8px;
-  overflow: hidden;
+  max-width: 360px;
+  max-height: 75vh;
+  overflow-y: auto;
 }
 
-.meme-popup iframe {
-  width: 100%;
-  height: 100%;
-  border: 0;
-  display: block;
-}
-
-.meme-close {
-  position: absolute;
-  top: 8px;
-  right: 48px; /* accanto alla data nella barra rosa */
-  z-index: 5;
+.meme-close-inline {
   background: #1e1f24;
   color: #fff;
   border: 1px solid #fff;
@@ -1328,6 +1312,42 @@ body.leopard-bg {
   font-family: "Space Mono", monospace;
   font-size: 11px;
   line-height: 1;
-  padding: 4px 6px;
+  padding: 3px 6px;
   cursor: pointer;
+}
+
+.meme-gate {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 6px 2px;
+}
+
+.meme-gate[hidden] {
+  display: none;
+}
+
+.meme-gate-row {
+  display: flex;
+  gap: 6px;
+}
+
+.meme-code-input {
+  flex: 1;
+  min-width: 0;
+  font-family: "JetBrains Mono", monospace;
+  font-size: 13px;
+  padding: 7px 8px;
+  border: 2px solid #2c2f36;
+  border-radius: 5px;
+  background: #fff;
+  color: #1e1f24;
+}
+
+.meme-gate-err {
+  margin: 0;
+  min-height: 16px;
+  font-size: 11px;
+  color: #8f0f4b;
+  font-weight: 700;
 }

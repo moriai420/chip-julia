@@ -540,35 +540,126 @@
   }
 </script>
 
-<!-- daily meme -->  
-<div class="dm-device">
-  <div class="dm-head"><span>☺ DAILY_MEME.JPG</span><span id="dmDate"></span></div>
-  <div id="dmStage" class="dm-stage"><p class="dm-msg">carico il meme...</p></div>
-  <div id="dmPlayer" class="dm-player" hidden>
-    <button id="dmPlay" type="button" class="dm-btn pink">▶ AUDIO</button>
-    <div class="dm-prog"><i id="dmProg"></i></div>
-    <audio id="dmAudio" preload="none"></audio>
-  </div>
-  <p id="dmDesc" class="dm-desc"></p>
-  <div class="dm-nav">
-    <button id="dmPrev" type="button" class="dm-btn">◀</button>
-    <button id="dmToday" type="button" class="dm-btn green">★ today</button>
-    <button id="dmRand" type="button" class="dm-btn">🎲</button>
-    <button id="dmNext" type="button" class="dm-btn">▶</button>
-  </div>
-  <p id="dmCount" class="dm-count"></p>
-</div>
-
-<button id="dailyMemeBtn" class="floating-meme-btn" type="button" aria-expanded="false" aria-controls="dailyMemePanel">
-  ◉ DAILY MEME
-</button>
-
 <div id="dailyMemePanel" class="meme-overlay" hidden>
-  <div class="meme-popup">
-    <button id="closeMemePanel" class="meme-close" type="button" aria-label="Chiudi">✕</button>
-    <iframe src="daily-meme.html" title="Daily Meme" loading="lazy"></iframe>
+  <div class="dm-device meme-popup-device">
+    <div class="dm-head">
+      <span>☺ DAILY_MEME.JPG</span>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <span id="dmDate"></span>
+        <button id="closeMemePanel" type="button" class="meme-close-inline" aria-label="Chiudi">✕</button>
+      </div>
+    </div>
+
+    <!-- Box codice dedicato per Daily Meme -->
+    <div id="memeGate" class="meme-gate">
+      <p class="dm-msg">inserisci il codice riservato per i daily meme</p>
+      <div class="meme-gate-row">
+        <input type="password" id="memeCodeInput" class="meme-code-input" placeholder="Codice meme..." autocomplete="off" />
+        <button type="button" id="memeUnlockBtn" class="dm-btn pink">SBLOCCA</button>
+      </div>
+      <p id="memeGateMsg" class="meme-gate-err"></p>
+    </div>
+
+    <!-- Contenuto Daily Meme (mostrato solo dopo lo sblocco) -->
+    <div id="memeUnlockedContent" hidden>
+      <div id="dmStage" class="dm-stage"><p class="dm-msg">carico il meme...</p></div>
+      <div id="dmPlayer" class="dm-player" hidden>
+        <button id="dmPlay" type="button" class="dm-btn pink">▶ AUDIO</button>
+        <div class="dm-prog"><i id="dmProg"></i></div>
+        <audio id="dmAudio" preload="none"></audio>
+      </div>
+      <p id="dmDesc" class="dm-desc"></p>
+      <div class="dm-nav">
+        <button id="dmPrev" type="button" class="dm-btn">◀</button>
+        <button id="dmToday" type="button" class="dm-btn green">★ today</button>
+        <button id="dmRand" type="button" class="dm-btn">🎲</button>
+        <button id="dmNext" type="button" class="dm-btn">▶</button>
+      </div>
+      <p id="dmCount" class="dm-count"></p>
+    </div>
   </div>
 </div>
+
+<!-- Pannello a comparsa (nascosto finché non schiacci il bottone) -->
+<div id="dailyMemePanel" class="meme-overlay" hidden>
+  <div class="dm-device meme-popup-device">
+    <div class="dm-head">
+      <span>◉ DAILY-MEME.JPG</span>
+      <div style="display:flex; align-items:center; gap:8px;">
+        <span id="dmDate"></span>
+        <button id="closeMemePanel" type="button" class="meme-close-inline" aria-label="Chiudi">✕</button>
+      </div>
+    </div>
+    <div id="dmStage" class="dm-stage"><p class="dm-msg">carico il meme...</p></div>
+    <div id="dmPlayer" class="dm-player" hidden>
+      <button id="dmPlay" type="button" class="dm-btn pink">▶ AUDIO</button>
+      <div class="dm-prog"><i id="dmProg"></i></div>
+      <audio id="dmAudio" preload="none"></audio>
+    </div>
+    <p id="dmDesc" class="dm-desc"></p>
+    <div class="dm-nav">
+      <button id="dmPrev" type="button" class="dm-btn">◀</button>
+      <button id="dmToday" type="button" class="dm-btn green">★ today</button>
+      <button id="dmRand" type="button" class="dm-btn">🎲</button>
+      <button id="dmNext" type="button" class="dm-btn">▶</button>
+    </div>
+    <p id="dmCount" class="dm-count"></p>
+  </div>
+</div>
+
+<script>
+(() => {
+  const MEME_ACCESS_CODE = "MEME2027"; // Cambia qui il codice da dare solo alle persone autorizzate
+  const MEME_AUTH_KEY = "softsignal_meme_unlocked_v1";
+
+  const gate = document.getElementById("memeGate");
+  const unlockedBox = document.getElementById("memeUnlockedContent");
+  const codeInput = document.getElementById("memeCodeInput");
+  const unlockBtn = document.getElementById("memeUnlockBtn");
+  const gateMsg = document.getElementById("memeGateMsg");
+
+  function isAuthorized() {
+    if (localStorage.getItem(MEME_AUTH_KEY) === "1") return true;
+    // Opzionale: permette anche l'accesso diretto se nell'hash dell'URL c'è #codice
+    const hashCode = decodeURIComponent(window.location.hash.replace(/^#/, "")).trim();
+    if (hashCode && hashCode === MEME_ACCESS_CODE) {
+      localStorage.setItem(MEME_AUTH_KEY, "1");
+      return true;
+    }
+    return false;
+  }
+
+  function applyMemeLockState() {
+    const ok = isAuthorized();
+    if (gate) gate.hidden = ok;
+    if (unlockedBox) unlockedBox.hidden = !ok;
+  }
+
+  function tryUnlockMeme() {
+    if (!codeInput) return;
+    const entered = codeInput.value.trim();
+    if (entered === MEME_ACCESS_CODE) {
+      localStorage.setItem(MEME_AUTH_KEY, "1");
+      if (gateMsg) gateMsg.textContent = "";
+      codeInput.value = "";
+      applyMemeLockState();
+    } else {
+      if (gateMsg) gateMsg.textContent = "codice sbagliato ＞︿＜";
+      codeInput.value = "";
+      codeInput.focus();
+    }
+  }
+
+  if (unlockBtn) unlockBtn.addEventListener("click", tryUnlockMeme);
+  if (codeInput) {
+    codeInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") tryUnlockMeme();
+    });
+  }
+
+  applyMemeLockState();
+})();
+</script>
 
 <script src="meme/config.js"></script>
 <script src="meme/bottone.js"></script>

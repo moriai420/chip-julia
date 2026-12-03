@@ -558,6 +558,18 @@
   </div>
   <p id="dmCount" class="dm-count"></p>
 </div>
+
+<button id="dailyMemeBtn" class="floating-meme-btn" type="button" aria-expanded="false" aria-controls="dailyMemePanel">
+  ◉ DAILY MEME
+</button>
+
+<div id="dailyMemePanel" class="meme-overlay" hidden>
+  <div class="meme-popup">
+    <button id="closeMemePanel" class="meme-close" type="button" aria-label="Chiudi">✕</button>
+    <iframe src="daily-meme.html" title="Daily Meme" loading="lazy"></iframe>
+  </div>
+</div>
+
 <script src="meme/config.js"></script>
 <script src="meme/bottone.js"></script>
 

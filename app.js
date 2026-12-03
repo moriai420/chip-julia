@@ -1225,7 +1225,6 @@ resetPacGame();
 
 // ==========================================
 // 7. DIARIO PRIVATO (SEMPRE VISIBILE + ELIMINA)
-// Rifatto: titolo, preferiti, modifica, ricerca, filtro mood, bozza automatica, privacy, statistiche
 // ==========================================
 const DIARY_KEY = "nfc_private_diary_v1";
 const DIARY_DRAFT_KEY = "nfc_private_diary_draft_v1";
@@ -1832,7 +1831,7 @@ const EGG_MESSAGES = {
     const days = Math.floor((n - a) / 864e5);
     let y = n.getFullYear() - a.getFullYear(), m = n.getMonth() - a.getMonth();
     if (m < 0 || (m === 0 && n.getDate() < a.getDate())) { y--; m += 12; }
-    const box = mk("div", "countdown"); box.innerHTML = `scriviamo da <strong>${days}</strong> giorni (${y} anni e ${(m + 12) % 12} mesi) ♥`;
+    const box = mk("div", "countdown"); box.innerHTML = `ci sonosciamo da <strong>${days}</strong> giorni (${y} anni e ${(m + 12) % 12} mesi) ♥`;
     lb.prepend(box);
   }
 
@@ -2195,3 +2194,25 @@ const EGG_MESSAGES = {
   }
   paintCount();
 })();
+
+const memeBtn = document.getElementById("dailyMemeBtn");
+const memePanel = document.getElementById("dailyMemePanel");
+const closeMemeBtn = document.getElementById("closeMemePanel");
+
+function toggleMemePanel(forceState) {
+  const nextState = typeof forceState === "boolean"
+    ? forceState
+    : !memePanel.classList.contains("is-open");
+
+  memePanel.hidden = !nextState;
+  memePanel.classList.toggle("is-open", nextState);
+  memeBtn.setAttribute("aria-expanded", String(nextState));
+}
+
+memeBtn.addEventListener("click", () => toggleMemePanel());
+closeMemeBtn.addEventListener("click", () => toggleMemePanel(false));
+
+// Chiude se clicchi fuori dal riquadro
+memePanel.addEventListener("click", (e) => {
+  if (e.target === memePanel) toggleMemePanel(false);
+});

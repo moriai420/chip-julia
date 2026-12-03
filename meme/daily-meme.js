@@ -108,7 +108,20 @@ async function show(i) {
   }
 }
 
-const today = () => show(CFG.DAILY === false ? Math.floor(Math.random() * memes.length) : (dayNumber() + offset));
+function dailyRandomIndex() {
+  const todaySeed = dayNumber();
+
+  let seed = todaySeed;
+  seed = Math.sin(seed) * 10000;
+
+  return Math.floor((seed - Math.floor(seed)) * memes.length);
+}
+
+const today = () => show(
+  CFG.DAILY === false
+    ? Math.floor(Math.random() * memes.length)
+    : dailyRandomIndex()
+);
 
 playBtn.addEventListener("click", () => {
   if (audio.paused) {

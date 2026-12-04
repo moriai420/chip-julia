@@ -332,7 +332,7 @@
             <button type="button" class="retro-btn pink-accent active-sub" data-box="todo">TODO</button>
             <button type="button" class="retro-btn green-accent" data-box="timer">TIMER</button>
             <button type="button" class="retro-btn" data-box="places">LUOGHI</button>
-            <button type="button" class="retro-btn" data-box="photo">PHOTO</button>
+            <button type="button" class="retro-btn" data-box="photo">PLUS</button>
           </div>
 
           <!-- TODO: checklist + appunti in un'unica lista, con data/ora e calendario -->
@@ -444,17 +444,63 @@
   <div id="placesListBarca" class="places-list"></div>
 </div>
 
-          <!-- Photobooth -->
+          <!-- PLUS: photobooth + suonerie -->
           <div id="box-photo" class="box-sec">
-            <h3 class="box-title">photobooth y2k</h3>
-            <iframe
-              id="vintageBoothFrame"
-              src="https://www.littlevintagephotobooth.com/"
-              title="photobooth"
-              allow="camera; clipboard-write"
-              loading="lazy"
-              class="vintage-booth-iframe"
-            ></iframe>
+            <h3 class="box-title">plus ✦</h3>
+            <div id="plusSwitcher" class="plus-switch">
+              <button type="button" class="retro-btn pink-accent active-sub" data-plus="photo">PHOTO</button>
+              <button type="button" class="retro-btn green-accent" data-plus="suonerie">SUONERIE</button>
+            </div>
+
+            <div id="plus-photo" class="plus-pane active">
+              <h3 class="box-title">photobooth y2k</h3>
+              <iframe
+                id="vintageBoothFrame"
+                src="https://www.littlevintagephotobooth.com/"
+                title="photobooth"
+                allow="camera; clipboard-write"
+                loading="lazy"
+                class="vintage-booth-iframe"
+              ></iframe>
+            </div>
+
+            <div id="plus-suonerie" class="plus-pane">
+            <h3 class="box-title">suonerie ♪</h3>
+            <p class="helper-text">carica un audio (mp3, m4a, wav, ogg... anche un video), scegli quale pezzo tenere e crea la tua suoneria da 29 secondi.</p>
+            <label class="retro-btn pink-accent full-width rg-file" for="ringFile">♪ SCEGLI UN AUDIO</label>
+            <input type="file" id="ringFile" accept="audio/*,video/*,.mp3,.m4a,.m4r,.wav,.ogg,.aac,.flac,.opus,.mp4,.mov" hidden />
+            <p id="ringInfo" class="helper-text rg-info">nessun file caricato.</p>
+
+            <div id="ringEditor" class="rg-editor" hidden>
+              <canvas id="ringWave" class="rg-wave" width="600" height="120"></canvas>
+              <p class="helper-text rg-hint">trascina la zona chiara per scegliere il pezzo.</p>
+
+              <label class="rg-row" for="ringStart"><span>inizio</span><input type="range" id="ringStart" class="rg-range" min="0" max="0" step="0.1" value="0" /></label>
+              <label class="rg-row" for="ringLen"><span>durata</span><input type="range" id="ringLen" class="rg-range" min="5" max="29" step="0.5" value="29" /></label>
+              <div id="ringRange" class="rg-range-label">0:00.0 → 0:29.0 (29.0 s)</div>
+              <label class="rg-check"><input type="checkbox" id="ringFade" checked /> dissolvenza all'inizio e alla fine</label>
+
+              <div class="diary-actions">
+                <button type="button" id="ringPlayBtn" class="retro-btn">▶ ANTEPRIMA</button>
+                <button type="button" id="ringMakeBtn" class="retro-btn green-accent">✂ CREA SUONERIA</button>
+              </div>
+            </div>
+
+            <p id="ringStatus" class="helper-text rg-status" role="status"></p>
+
+            <div id="ringResult" class="rg-result" hidden>
+              <div class="rg-result-title">♪ SUONERIA PRONTA</div>
+              <audio id="ringResultAudio" controls class="rg-audio"></audio>
+              <button type="button" id="ringShareBtn" class="retro-btn pink-accent full-width">📲 SALVA SU IPHONE (come suoneria)</button>
+              <a id="ringDownload" class="retro-btn full-width rg-dl" download>⬇ SCARICA IL FILE</a>
+              <ol class="rg-steps" id="ringSteps">
+                <li>premi <b>SALVA SU IPHONE</b> e scegli <b>Salva su File</b> (o direttamente <b>GarageBand</b>).</li>
+                <li>apri <b>GarageBand</b> → crea un brano vuoto → importa l'audio dal menu loop → <b>File</b>.</li>
+                <li>nella lista dei brani tieni premuto il progetto → <b>Condividi</b> → <b>Suoneria</b> → <b>Esporta</b>.</li>
+                <li>tocca <b>Usa suono come…</b> → <b>Suoneria standard</b> (o assegnala a un contatto).</li>
+              </ol>
+            </div>
+            </div>
           </div>
         </div>
       </section>
@@ -525,6 +571,7 @@
   </div>
   
   <script src="app.js"></script>
+  <script src="suonerie.js"></script>
 <script>
   const EMBED_ITALY = "https://www.google.com/maps/d/u/2/embed?mid=1u9G44kD71NnHlgF-SmlR6B6y3plYPIg&ehbc=2E312F"; // es. "https://www.google.com/maps/d/embed?mid=..."
   const EMBED_BARCA = "https://www.google.com/maps/d/u/2/embed?mid=19U_xrAIFHFit4pHBt46ypGoD2V4z6_0&ehbc=2E312F"; // es. "https://www.google.com/maps/d/embed?mid=..."

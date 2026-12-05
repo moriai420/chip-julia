@@ -1,7 +1,13 @@
 // COOKING MAMA // stile Nintendo 3DS: ricette a step con mini-giochi touch e voto finale
 const cv = document.getElementById("cmCanvas");
-const g = cv.getContext("2d");
 const W = 360, H = 480;
+const DPR = Math.min(3, window.devicePixelRatio || 1);   // schermo nitido su iPhone/iPad
+cv.width = W * DPR; cv.height = H * DPR;
+let g = cv.getContext("2d");
+
+// COLORI (sito di Maro: arancione + nero). Per la versione rosa di Giulia:
+// main PAL.main, deep PAL.deep, good PAL.good, bgA PAL.bgA, bgB PAL.bgB, bgC "#ffd0e4", cheek PAL.cheek
+const PAL = { main: "#ff7a00", deep: "#b85500", good: "#1c1c1c", bgA: "#fff4e8", bgB: "#ffe2c2", bgC: "#ffd2a0", cheek: "rgba(255,122,0,.45)" };
 const KEY = "cm_best_v1";
 const FONT = '"Space Mono", monospace';
 let best = {};
@@ -40,19 +46,19 @@ function circ(x, y, r, fill, stroke, lw = 2) {
   if (stroke) { g.lineWidth = lw; g.strokeStyle = stroke; g.stroke(); }
 }
 function bg() {
-  g.fillStyle = "#fff3f8"; g.fillRect(0, 0, W, H);
-  g.fillStyle = "#ffe0ee";
+  g.fillStyle = PAL.bgA; g.fillRect(0, 0, W, H);
+  g.fillStyle = PAL.bgB;
   for (let y = 0; y < H; y += 40) for (let x = (y / 40) % 2 ? 0 : 40; x < W; x += 80) g.fillRect(x, y, 40, 40);
 }
 function mama(x, y, s = 1, happy = true) {
   g.save(); g.translate(x, y); g.scale(s, s);
   circ(0, -34, 14, "#7a4a2a", "#1e1f24");
   circ(0, 0, 40, "#ffd9bf", "#1e1f24", 3);
-  g.fillStyle = "#ff4fa3";
+  g.fillStyle = PAL.main;
   g.beginPath(); g.moveTo(-40, -6); g.quadraticCurveTo(0, -52, 40, -6); g.quadraticCurveTo(0, -22, -40, -6); g.fill();
   g.strokeStyle = "#1e1f24"; g.lineWidth = 3; g.stroke();
   circ(-14, 4, 4, "#1e1f24"); circ(14, 4, 4, "#1e1f24");
-  circ(-26, 14, 7, "rgba(255,79,163,.45)"); circ(26, 14, 7, "rgba(255,79,163,.45)");
+  circ(-26, 14, 7, PAL.cheek); circ(26, 14, 7, PAL.cheek);
   g.beginPath(); g.lineWidth = 3; g.strokeStyle = "#1e1f24";
   if (happy) g.arc(0, 14, 11, 0.1 * Math.PI, 0.9 * Math.PI); else g.arc(0, 28, 11, 1.15 * Math.PI, 1.85 * Math.PI);
   g.stroke();
@@ -151,8 +157,8 @@ function crackGame(n = 3) {
       const k = this.res.length, y = this.anim > 0 ? 190 + (0.7 - this.anim) * 120 : 190;
       if (k < n || this.anim > 0) txt(this.anim > 0 ? "🍳" : "🥚", 180, y, 70);
       rr(50, 405, 260, 22, 8, "#ffffff", "#1e1f24", 2);
-      rr(50 + 260 * 0.42, 405, 260 * 0.16, 22, 4, "#7ce043");
-      rr(50 + 260 * this.m - 5, 399, 10, 34, 4, "#ff4fa3", "#1e1f24");
+      rr(50 + 260 * 0.42, 405, 260 * 0.16, 22, 4, PAL.good);
+      rr(50 + 260 * this.m - 5, 399, 10, 34, 4, PAL.main, "#1e1f24");
       txt(`${Math.min(k + 1, n)} / ${n}`, 180, 450, 12);
     }
   };
@@ -176,8 +182,8 @@ function pourGame(name, col) {
       g.fillStyle = col; g.fillRect(x + 2, y + h - this.amt * h, w - 4, this.amt * h);
       g.strokeStyle = "#1e1f24"; g.lineWidth = 4; g.strokeRect(x, y, w, h);
       const ty = y + h - target * h;
-      g.strokeStyle = "#ff4fa3"; g.lineWidth = 3; g.beginPath(); g.moveTo(x - 20, ty); g.lineTo(x + w + 20, ty); g.stroke();
-      txt("◀", x + w + 34, ty, 16, "#ff4fa3");
+      g.strokeStyle = PAL.main; g.lineWidth = 3; g.beginPath(); g.moveTo(x - 20, ty); g.lineTo(x + w + 20, ty); g.stroke();
+      txt("◀", x + w + 34, ty, 16, PAL.main);
     }
   };
 }
@@ -206,12 +212,223 @@ function fryGame(name, hue) {
       g.restore();
       if (this.ph < 2 && this.c > 0.3) { for (let i = 0; i < 3; i++) txt("~", 120 + i * 50, 205 - ((performance.now() / 20 + i * 30) % 40), 20, "rgba(120,120,120,.5)"); }
       rr(318, 120, 24, 190, 6, "#fff", "#1e1f24", 2);
-      rr(318, 310 - 190 * (0.74 / 1.3), 24, 190 * (0.12 / 1.3), 3, "#7ce043");
+      rr(318, 310 - 190 * (0.74 / 1.3), 24, 190 * (0.12 / 1.3), 3, PAL.good);
       const fh = 190 * Math.min(1, this.c / 1.3);
-      rr(320, 310 - fh, 20, fh, 4, "#ff4fa3");
+      rr(320, 310 - fh, 20, fh, 4, PAL.main);
       txt(this.ph === 0 ? "LATO 1" : this.ph === 1 ? "LATO 2" : "FATTO!", 180, 140, 14);
     }
   };
+}
+
+
+/* ---------- FOTO DEL PIATTO (disegnate col canvas) ---------- */
+const INK = "#1e1f24";
+function ell(x, y, rx, ry, fill, stroke, lw = 2.5, rot = 0) {
+  g.beginPath(); g.ellipse(x, y, rx, ry, rot, 0, Math.PI * 2);
+  if (fill) { g.fillStyle = fill; g.fill(); }
+  if (stroke) { g.lineWidth = lw; g.strokeStyle = stroke; g.stroke(); }
+}
+function shade(hex, k) {              // k < 0 scurisce (cotto troppo), k > 0 schiarisce
+  const n = parseInt(hex.slice(1), 16), f = (c) => Math.max(0, Math.min(255, Math.round(k < 0 ? c * (1 + k) : c + (255 - c) * k)));
+  return `rgb(${f(n >> 16)},${f((n >> 8) & 255)},${f(n & 255)})`;
+}
+function seeded(seed) { let s = (seed >>> 0) || 1; return () => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; }; }
+function inEll(rnd, rx, ry) { const a = rnd() * Math.PI * 2, r = Math.sqrt(rnd()); return [Math.cos(a) * r * rx, Math.sin(a) * r * ry]; }
+function plateBase(rx, ry) {
+  ell(0, 8, rx + 4, ry + 4, "rgba(0,0,0,.14)");
+  ell(0, 0, rx, ry, "#ffffff", INK, 3);
+  ell(0, 0, rx * 0.8, ry * 0.8, "#f4f1ea", "#cfcabd", 1.5);
+}
+function cutlet(x, y, w, h, ang, fill, crumb) {
+  g.save(); g.translate(x, y); g.rotate(ang);
+  rr(-w / 2, -h / 2, w, h, 6, fill, INK, 2.5);
+  rr(-w / 2 + 3, -h / 2 + 3, w - 6, h * 0.3, 4, crumb);
+  g.restore();
+}
+const tone = (q) => (q < 0.4 ? -0.3 : q < 0.65 ? -0.12 : 0);   // piu' il voto e' basso, piu' il piatto e' "bruciato"
+
+const DISH = {
+  katsudon(q, rnd) {
+    const t = tone(q);
+    ell(0, 8, 96, 64, "rgba(0,0,0,.14)");
+    ell(0, 0, 94, 62, "#2a2a2e", INK, 3);
+    ell(0, -2, 82, 52, "#fff8e8", INK, 2);
+    ell(0, -2, 74, 46, shade("#ffd84d", t), INK, 2);
+    for (let i = 0; i < 6; i++) cutlet(-52 + i * 21, -4 + (i % 2) * 7, 20, 50, -0.45, shade("#d9a066", t), shade("#f0c690", t));
+    for (let i = 0; i < 5; i++) { const [x, y] = inEll(rnd, 60, 34); ell(x, y, 9, 5, shade("#ffe99a", t)); }
+    for (let i = 0, n = Math.round(3 + q * 9); i < n; i++) { const [x, y] = inEll(rnd, 62, 36); ell(x, y, 3.2, 1.8, "#58b957", null, 0, rnd() * 3); }
+    g.strokeStyle = "rgba(255,255,255,.55)"; g.lineWidth = 3; g.beginPath(); g.arc(0, -2, 66, Math.PI * 1.05, Math.PI * 1.4); g.stroke();
+  },
+  katsucarry(q, rnd) {
+    const t = tone(q);
+    plateBase(98, 66);
+    ell(-38, 2, 40, 34, "#fffdf5", INK, 2.5);
+    for (let i = 0; i < 12; i++) { const [x, y] = inEll(rnd, 32, 26); ell(-38 + x, 2 + y, 3, 1.6, "#e9e4d4", null, 0, rnd() * 3); }
+    g.beginPath(); g.moveTo(-8, -34); g.bezierCurveTo(50, -50, 92, -10, 70, 28); g.bezierCurveTo(46, 54, -6, 44, -10, 10); g.closePath();
+    g.fillStyle = shade("#8a4a1c", t); g.fill(); g.lineWidth = 2.5; g.strokeStyle = INK; g.stroke();
+    for (let i = 0; i < 5; i++) cutlet(-18 + i * 20, -2 + Math.sin(i) * 6, 18, 52, -0.35, shade("#e0a863", t), shade("#f5cf93", t));
+    for (let i = 0; i < 6; i++) ell(-64 + i * 4, 44 - (i % 3) * 3, 2.5, 2.5, "#8e2b2b");
+    for (let i = 0, n = Math.round(q * 6); i < n; i++) { const [x, y] = inEll(rnd, 50, 28); ell(32 + x * 0.5, 14 + y * 0.6, 3, 3, "#58b957", INK, 1); }
+  },
+  soba(q, rnd) {
+    const t = tone(q);
+    ell(0, 70, 100, 8, "rgba(0,0,0,.12)");
+    rr(-96, -58, 192, 120, 8, "#d9b86b", INK, 3);
+    g.strokeStyle = "#b8924a"; g.lineWidth = 2;
+    for (let x = -88; x < 96; x += 12) { g.beginPath(); g.moveTo(x, -54); g.lineTo(x, 58); g.stroke(); }
+    g.lineCap = "round";
+    for (let i = 0; i < 16; i++) {
+      const y = -30 + i * 3.6, o = Math.sin(i * 1.7) * 6;
+      for (let pass = 0; pass < 2; pass++) {
+        g.beginPath(); g.moveTo(-70 + o, y + 6); g.bezierCurveTo(-30, y - 14 + o, 30, y + 16 - o, 68 - o, y - 4);
+        g.lineWidth = pass ? 3 : 5.5; g.strokeStyle = pass ? shade("#b59f86", t) : INK; g.stroke();
+      }
+    }
+    rr(-14, -28, 26, 50, 3, "#23312a", INK, 2);
+    g.strokeStyle = "#3d5246"; g.lineWidth = 1.5; for (let y = -20; y < 20; y += 9) { g.beginPath(); g.moveTo(-12, y); g.lineTo(10, y); g.stroke(); }
+    ell(70, 42, 28, 18, "#f0e9d8", INK, 2.5); ell(70, 42, 22, 13, "#5a321d");
+    for (let i = 0, n = Math.round(2 + q * 8); i < n; i++) { const [x, y] = inEll(rnd, 18, 9); ell(70 + x, 42 + y, 2.6, 1.6, "#58b957"); }
+    for (let i = 0, n = Math.round(q * 6); i < n; i++) { const [x, y] = inEll(rnd, 60, 22); ell(x, -8 + y, 3, 1.6, "#58b957", null, 0, rnd() * 3); }
+  },
+  tamagoyaki(q, rnd) {
+    const t = tone(q);
+    ell(0, 70, 100, 8, "rgba(0,0,0,.12)");
+    rr(-100, -62, 200, 124, 22, "#ffffff", INK, 3);
+    rr(-90, -52, 180, 104, 16, "#f4f1ea", "#cfcabd", 1.5);
+    for (let i = 0; i < 4; i++) {
+      const x = -64 + i * 30;
+      rr(x - 14, -26, 28, 48, 9, shade("#ffd84d", t), INK, 2.5);
+      g.strokeStyle = shade("#ffe98a", t); g.lineWidth = 2; g.beginPath(); g.arc(x, -2, 8, 0.3, Math.PI * 1.8); g.stroke();
+      rr(x - 14, -26, 28, 8, 6, shade("#d9a23a", t));
+    }
+    ell(72, 8, 20, 15, "#ffffff", INK, 2); ell(72, 4, 12, 8, "#f1f3f5"); ell(78, 12, 6, 3, "#5a321d");
+    for (let i = 0, n = Math.round(q * 8); i < n; i++) { const [x, y] = inEll(rnd, 52, 16); ell(-36 + x, -4 + y, 2.4, 1.4, "#58b957", null, 0, rnd() * 3); }
+  },
+  tteokbokki(q, rnd) {
+    const t = tone(q);
+    ell(0, 8, 96, 64, "rgba(0,0,0,.14)");
+    ell(0, 0, 94, 62, "#ffffff", INK, 3);
+    ell(0, 0, 82, 52, shade("#e03e2d", t), INK, 2);
+    for (let i = 0; i < 9; i++) {
+      const [x, y] = inEll(rnd, 58, 30);
+      g.save(); g.translate(x, y); g.rotate(rnd() * 3);
+      rr(-16, -6, 32, 12, 6, shade("#fff2e0", t), INK, 2); rr(-16, -6, 32, 5, 5, "rgba(224,62,45,.35)");
+      g.restore();
+    }
+    for (let i = 0; i < 3; i++) {
+      const [x, y] = inEll(rnd, 50, 26);
+      g.beginPath(); g.moveTo(x - 10, y + 8); g.lineTo(x + 10, y + 8); g.lineTo(x, y - 9); g.closePath();
+      g.fillStyle = shade("#f5d9a8", t); g.fill(); g.lineWidth = 2; g.strokeStyle = INK; g.stroke();
+    }
+    for (let i = 0, n = Math.round(2 + q * 8); i < n; i++) { const [x, y] = inEll(rnd, 62, 34); circ(x, y, 3.4, "#58b957", INK, 1.2); }
+    for (let i = 0; i < 8; i++) { const [x, y] = inEll(rnd, 66, 38); ell(x, y, 1.6, 1.1, "#ffffff"); }
+  },
+  pizza(q, rnd) {
+    const t = tone(q);
+    ell(0, 8, 88, 88, "rgba(0,0,0,.14)");
+    ell(0, 0, 92, 92, "#c98d56", INK, 3);
+    ell(0, 0, 78, 78, shade("#d9a05b", t), INK, 3);
+    ell(0, 0, 66, 66, shade("#e63928", t));
+    for (let i = 0; i < 8; i++) { const [x, y] = inEll(rnd, 48, 48); ell(x, y, 13 + rnd() * 7, 10 + rnd() * 4, shade("#fff1b8", t), "#e0c778", 1.5, rnd() * 3); }
+    for (let i = 0, n = Math.round(2 + q * 6); i < n; i++) { const [x, y] = inEll(rnd, 54, 54); ell(x, y, 8, 4, "#2f9e44", INK, 1.4, rnd() * 3); }
+    g.strokeStyle = "rgba(30,31,36,.35)"; g.lineWidth = 1.5;
+    for (let k = 0; k < 3; k++) { const a = k * Math.PI / 3; g.beginPath(); g.moveTo(Math.cos(a) * -66, Math.sin(a) * -66); g.lineTo(Math.cos(a) * 66, Math.sin(a) * 66); g.stroke(); }
+  },
+  pasta_pomodoro(q, rnd) {
+    const t = tone(q);
+    plateBase(98, 66);
+    g.lineCap = "round";
+    for (let k = 0; k < 7; k++) {
+      const r = 46 - k * 5;
+      for (let pass = 0; pass < 2; pass++) {
+        g.beginPath(); g.ellipse(0, -2 - k * 1.5, r, r * 0.62, k * 0.35, 0, Math.PI * 2);
+        g.lineWidth = pass ? 4 : 7; g.strokeStyle = pass ? shade("#f3d27a", t) : INK; g.stroke();
+      }
+    }
+    ell(0, -12, 26, 17, shade("#e63928", t), INK, 2.5); ell(-8, -17, 8, 4, "rgba(255,255,255,.5)");
+    const leaves = q >= 0.55 ? 3 : 1;
+    for (let i = 0; i < leaves; i++) ell(-10 + i * 10, -26 + (i % 2) * 5, 9, 4.5, "#2f9e44", INK, 1.6, -0.5 + i * 0.7);
+  },
+  uovo_tegamino(q, rnd) {
+    const t = tone(q);
+    ell(0, 8, 78, 78, "rgba(0,0,0,.14)");
+    rr(60, -8, 62, 16, 6, "#3a3d44", INK, 3);
+    ell(0, 0, 74, 74, "#3a3d44", INK, 3.5); ell(0, 0, 62, 62, "#52565f");
+    const bl = [[0, 0, 38, 32, 0.2], [-22, 10, 26, 22, 0.8], [24, -8, 28, 22, 2], [10, 20, 24, 18, 1.2], [-14, -20, 24, 18, 2.4]];
+    const white = q < 0.4 ? "#e0c48c" : "#ffffff";
+    bl.forEach((b) => ell(b[0], b[1], b[2], b[3], white, INK, 2.5, b[4]));
+    bl.forEach((b) => ell(b[0], b[1], b[2], b[3], white, null, 0, b[4]));
+    if (q < 0.65) bl.forEach((b) => ell(b[0], b[1], b[2] - 2, b[3] - 2, null, "rgba(160,90,30,.5)", 3, b[4]));
+    ell(-2, -2, 17, 16, shade("#ffb300", t), INK, 2.5); ell(-8, -8, 5, 3, "rgba(255,255,255,.7)");
+    for (let i = 0, n = Math.round(3 + q * 7); i < n; i++) { const a = rnd() * 6.28, r = 44 + rnd() * 8; ell(Math.cos(a) * r, Math.sin(a) * r, 6, 3, "#6bc46d", INK, 1.2, a); }
+  }
+};
+
+function drawDish(id, q, x, y, s = 1) {
+  const rnd = seeded(id.length * 977 + id.charCodeAt(0) * 31);
+  g.save(); g.translate(x, y); g.scale(s, s);
+  DISH[id](q, rnd);
+  if (q < 0.55) for (let i = 0; i < 7; i++) {         // piatto poco riuscito: schizzi sul tavolo
+    const a = rnd() * 6.28, r = 98 + rnd() * 16;
+    ell(Math.cos(a) * r, Math.sin(a) * r * 0.62, 3 + rnd() * 3, 2 + rnd() * 2, "rgba(120,60,20,.55)");
+  }
+  g.restore();
+}
+function gingham(x, y, w, h) {
+  g.fillStyle = PAL.bgB; g.fillRect(x, y, w, h);
+  g.fillStyle = PAL.bgC;
+  for (let yy = 0; yy < h; yy += 20) for (let xx = (yy / 20) % 2 ? 0 : 20; xx < w; xx += 40) g.fillRect(x + xx, y + yy, 20, 20);
+}
+function sparkle(x, y, r, col) {
+  g.fillStyle = col; g.beginPath();
+  for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4, rr_ = i % 2 ? r * 0.28 : r; g.lineTo(x + Math.cos(a) * rr_, y + Math.sin(a) * rr_); }
+  g.closePath(); g.fill();
+}
+// la foto istantanea del piatto finito (come nel gioco vero)
+function polaroid(cx, cy, sc, rot, dev, rec, avg) {
+  g.save(); g.translate(cx, cy); g.rotate(rot); g.scale(sc, sc);
+  rr(-114, -126, 236, 264, 6, "rgba(0,0,0,.2)");
+  rr(-118, -132, 236, 264, 6, "#ffffff", INK, 3);
+  g.save(); g.beginPath(); g.rect(-104, -118, 208, 190); g.clip();
+  gingham(-104, -118, 208, 190);
+  drawDish(rec.id, avg / 100, 0, -22, 0.98);
+  if (avg >= 85) {
+    const p = performance.now() / 400;
+    [[-82, -92, 11], [84, -84, 8], [-86, 40, 8], [80, 44, 12]].forEach((a, i) => sparkle(a[0], a[1], a[2] * (0.75 + 0.25 * Math.sin(p + i * 1.7)), "#ffffff"));
+  }
+  if (dev < 1) { g.fillStyle = `rgba(30,31,36,${1 - dev})`; g.fillRect(-104, -118, 208, 190); }   // la foto "si sviluppa"
+  g.restore();
+  g.strokeStyle = INK; g.lineWidth = 2; g.strokeRect(-104, -118, 208, 190);
+  txt(rec.name, 0, 92, 15, INK);
+  txt(`${avg}/100  ·  ${new Date().toLocaleDateString("it-IT")}`, 0, 114, 10, "#4e525c", "center", 400);
+  g.restore();
+}
+let photoBlob = null, finalT = 0, finalAvg = 0, toastT = 0, toastMsg = "";
+function makePhoto(rec, avg) {                       // versione grande da salvare / condividere
+  const off = document.createElement("canvas"); off.width = 720; off.height = 860;
+  const main = g; g = off.getContext("2d"); g.scale(2, 2);
+  gingham(0, 0, 360, 430);
+  polaroid(180, 215, 1.3, -0.04, 1, rec, avg);
+  g = main;
+  off.toBlob((b) => { photoBlob = b; }, "image/png");
+}
+async function savePhoto() {
+  if (!photoBlob) return;
+  const name = `${recipe.id}-${finalAvg}.png`;
+  const file = new File([photoBlob], name, { type: "image/png" });
+  if (navigator.canShare && navigator.canShare({ files: [file] })) {
+    try { await navigator.share({ files: [file], title: recipe.name }); return; } catch (e) { if (e && e.name === "AbortError") return; }
+  }
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(photoBlob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  toastMsg = "FOTO SCARICATA ✓"; toastT = 2.5;
+}
+const stars = (a) => (a >= 90 ? 5 : a >= 75 ? 4 : a >= 55 ? 3 : a >= 35 ? 2 : 1);
+const inBox = (p, x, y, w, h) => p.x >= x && p.x <= x + w && p.y >= y && p.y <= y + h;
+function btn(x, y, w, h, label, fill, col, on = true) {
+  rr(x, y, w, h, 8, on ? fill : "#d8d8d8", INK, 3);
+  txt(label, x + w / 2, y + h / 2, 12, on ? col : "#8a8a8a");
 }
 
 /* ---------- RICETTE (4 GIAPPONESI + 4 EXTRA) ---------- */
@@ -326,9 +543,10 @@ cv.addEventListener("pointerdown", (e) => {
   } else if (scene === "intro") beginPlay();
   else if (scene === "play" && mg.down) { try { cv.setPointerCapture(e.pointerId); } catch {} mg.down(p); }
   else if (scene === "final") {
-    const idx = RECIPES.findIndex((x) => x.id === recipe.id);
-    if (idx === 3 && page === 0) { page = 1; toMenu(); }
-    else toMenu();
+    if (finalT < 1.7) return;
+    if (inBox(p, 20, 402, 320, 30)) savePhoto();
+    else if (inBox(p, 20, 440, 155, 32)) { beep(700, 0.1, "square"); startRecipe(recipe); }
+    else if (inBox(p, 185, 440, 155, 32)) toMenu();
   }
 });
 cv.addEventListener("pointermove", (e) => { if (scene === "play" && mg.move) mg.move(pos(e)); });
@@ -336,7 +554,16 @@ window.addEventListener("pointerup", (e) => { if (scene === "play" && mg.up) mg.
 window.addEventListener("pointercancel", (e) => { if (scene === "play" && mg.up) mg.up(pos(e)); });
 document.getElementById("cmHome").addEventListener("click", toMenu);
 
+function enterFinal() {
+  const avg = Math.round(scores.reduce((a, b) => a + b, 0) / scores.length);
+  if (avg > (best[recipe.id] || 0)) { best[recipe.id] = avg; try { localStorage.setItem(KEY, JSON.stringify(best)); } catch {} }
+  finalAvg = avg; finalT = 0; toastT = 0; photoBlob = null; scene = "final";
+  beep(990, 0.12, "triangle"); setTimeout(() => beep(1320, 0.18, "triangle"), 130);
+  makePhoto(recipe, avg);
+}
+
 function update(dt) {
+  if (scene === "final") { finalT += dt; if (toastT > 0) toastT -= dt; return; }
   if (scene === "intro") { introT += dt; if (introT > 2.6) beginPlay(); }
   else if (scene === "play") {
     mg.update(dt);
@@ -346,42 +573,41 @@ function update(dt) {
     if (rateT > 1.3) {
       stepI++;
       if (stepI >= recipe.steps.length) {
-        const avg = Math.round(scores.reduce((a, b) => a + b, 0) / scores.length);
-        if (avg > (best[recipe.id] || 0)) { best[recipe.id] = avg; try { localStorage.setItem(KEY, JSON.stringify(best)); } catch {} }
-        scene = "final"; beep(990, 0.3, "triangle");
+        enterFinal();
       } else nextStep();
     }
   }
 }
 
 function hud() {
-  rr(0, 0, W, 46, 0, "#ff4fa3");
+  rr(0, 0, W, 46, 0, PAL.main);
   txt(`STEP ${stepI + 1}/${recipe.steps.length} · ${mg.title}`, 180, 23, 12, "#ffffff");
-  if (mg.dur > 0) { rr(20, 54, 320, 10, 4, "#ffffff", "#1e1f24", 2); rr(20, 54, 320 * Math.max(0, mg.tl / mg.dur), 10, 4, "#7ce043"); }
+  if (mg.dur > 0) { rr(20, 54, 320, 10, 4, "#ffffff", "#1e1f24", 2); rr(20, 54, 320 * Math.max(0, mg.tl / mg.dur), 10, 4, PAL.good); }
 }
 
 function draw() {
+  g.setTransform(DPR, 0, 0, DPR, 0, 0);
   bg();
   if (scene === "menu") {
-    txt("COOKING", 180, 46, 28, "#ff4fa3"); txt("MAMA", 180, 80, 28, "#1e1f24");
+    txt("COOKING", 180, 46, 28, PAL.main); txt("MAMA", 180, 80, 28, "#1e1f24");
     mama(304, 62, 0.65);
 
-    rr(20, 112, 55, 28, 6, page === 0 ? "#ff4fa3" : "#ffffff", "#1e1f24", 2);
+    rr(20, 112, 55, 28, 6, page === 0 ? PAL.main : "#ffffff", "#1e1f24", 2);
     txt("◀ 1-4", 47, 126, 10, page === 0 ? "#ffffff" : "#1e1f24");
 
     txt(page === 0 ? "GIAPPONE (1/2)" : "EXTRA (2/2)", 180, 126, 11, "#4e525c", "center", 700);
 
-    rr(285, 112, 55, 28, 6, page === 1 ? "#ff4fa3" : "#ffffff", "#1e1f24", 2);
+    rr(285, 112, 55, 28, 6, page === 1 ? PAL.main : "#ffffff", "#1e1f24", 2);
     txt("5-8 ▶", 312, 126, 10, page === 1 ? "#ffffff" : "#1e1f24");
 
     const start = page * 4;
     RECIPES.slice(start, start + 4).forEach((r, i) => {
       const x = 20 + (i % 2) * 165, y = 148 + Math.floor(i / 2) * 155;
       rr(x, y, 155, 140, 10, "#ffffff", "#1e1f24", 3);
-      txt(r.icon, x + 77, y + 44, 40);
-      txt(r.name, x + 77, y + 90, 13);
       const b = best[r.id];
-      txt(b ? `${medal(b)[0]} ${b}` : "nuova!", x + 77, y + 116, 10, b ? "#c0136b" : "#4e525c", "center", 400);
+      drawDish(r.id, b ? b / 100 : 0.9, x + 77, y + 46, 0.4);
+      txt(r.name, x + 77, y + 100, 13);
+      txt(b ? `${medal(b)[0]} ${b}` : "nuova!", x + 77, y + 122, 10, b ? PAL.deep : "#4e525c", "center", 400);
     });
     return;
   }
@@ -396,19 +622,24 @@ function draw() {
     mg.draw(); hud();
     if (scene === "rate") {
       g.fillStyle = "rgba(255,255,255,.7)"; g.fillRect(0, 190, W, 100);
-      txt(flashMsg, 180, 240, 32, scores[scores.length - 1] >= 65 ? "#ff4fa3" : "#4e525c");
+      txt(flashMsg, 180, 240, 32, scores[scores.length - 1] >= 65 ? PAL.main : "#4e525c");
       txt(scores[scores.length - 1] + " pt", 180, 275, 14);
     }
     return;
   }
   if (scene === "final") {
-    const avg = Math.round(scores.reduce((a, b) => a + b, 0) / scores.length), m = medal(avg);
-    rr(0, 0, W, 46, 0, "#ff4fa3"); txt(recipe.name + " · PRONTO!", 180, 23, 13, "#ffffff");
-    mama(180, 130, 1.3, avg >= 55);
-    circ(180, 270, 55, m[1], "#1e1f24", 4); txt(m[0], 180, 270, 15);
-    txt(`VOTO ${avg}/100`, 180, 345, 18);
-    scores.forEach((s, i) => txt(`step ${i + 1}: ${s}`, 90 + (i % 2) * 180, 380 + Math.floor(i / 2) * 22, 11, "#4e525c", "center", 400));
-    bubble(avg >= 90 ? "Squisito! Sei una vera chef!" : avg >= 75 ? "Molto buono, bravissima!" : avg >= 55 ? "Non male, riprova!" : "Hmm... ancora un po' di pratica!", 180, 440, 300);
+    const avg = finalAvg, m = medal(avg), ready = finalT >= 1.7;
+    rr(0, 0, W, 46, 0, PAL.main); txt(recipe.name + " · PRONTO!", 180, 23, 13, "#ffffff");
+    const e = Math.min(1, finalT / 0.6), ease = 1 - Math.pow(1 - e, 3);
+    polaroid(180, 185 + (1 - ease) * 300, 1, -0.03 + (1 - ease) * 0.12, Math.max(0, Math.min(1, (finalT - 0.5) / 1.2)), recipe, avg);
+    circ(58, 352, 26, m[1], INK, 3); txt(m[0], 58, 352, m[0].length > 6 ? 8 : 10);
+    txt(`VOTO ${avg}/100`, 205, 342, 15);
+    txt("★".repeat(stars(avg)) + "☆".repeat(5 - stars(avg)), 205, 366, 18, PAL.main);
+    txt(avg >= 90 ? "Squisito! Sei una vera chef!" : avg >= 75 ? "Molto buono, bravissima!" : avg >= 55 ? "Non male, riprova!" : "Hmm... ancora un po' di pratica!", 180, 388, 10, "#4e525c", "center", 400);
+    btn(20, 402, 320, 30, toastT > 0 ? toastMsg : "📷 SALVA FOTO", PAL.main, "#ffffff", ready && !!photoBlob);
+    btn(20, 440, 155, 32, "↻ RIFAI", "#ffffff", INK, ready);
+    btn(185, 440, 155, 32, "MENU", INK, "#ffffff", ready);
+    if (finalT < 0.25) { g.fillStyle = `rgba(255,255,255,${1 - finalT / 0.25})`; g.fillRect(0, 0, W, H); }   // flash della fotocamera
   }
 }
 

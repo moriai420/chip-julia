@@ -1224,7 +1224,7 @@ if (startPacBtn) {
 resetPacGame();
 
 // ==========================================
-// 7. DIARIO PRIVATO (SEMPRE VISIBILE + ELIMINA)
+// 7. DIARIO PRIVATO (SEMPRE VISIBILE + MODIFICA + FOTO + ELIMINA)
 // ==========================================
 const DIARY_KEY = "nfc_private_diary_v1";
 const DIARY_DRAFT_KEY = "nfc_private_diary_draft_v1";
@@ -1270,6 +1270,7 @@ function dyNormalize(e) {
   const ts = e.ts || parseInt(String(e.id).split("-")[0], 10) || Date.now();
   return { ...e, ts, title: e.title || "", fav: Boolean(e.fav), edited: Boolean(e.edited) };
 }
+
 function getDiaryEntries() {
   try {
     const list = JSON.parse(localStorage.getItem(DIARY_KEY) || "[]");
@@ -1278,15 +1279,20 @@ function getDiaryEntries() {
     return [];
   }
 }
+
 function saveDiaryEntries(entries) {
-  localStorage.setItem(DIARY_KEY, JSON.stringify(entries));
+  try { localStorage.setItem(DIARY_KEY, JSON.stringify(entries)); }
+  catch (err) { alert("Memoria piena: non riesco a salvare. Togli qualche foto o elimina una nota vecchia."); throw err; }
+  if (window.dySyncPush) window.dySyncPush(entries);
 }
+
 function deleteDiaryEntry(id) {
   if (!confirm("Eliminare questa nota? Non si puo' annullare.")) return;
   saveDiaryEntries(getDiaryEntries().filter((item) => item.id !== id));
   if (dyEditingId === id) dyResetForm();
   renderDiaryEntries();
 }
+
 function applyMoodPublishedStyle() {
   if (!diaryMood) return;
   diaryMood.classList.add("diary-published-text");
@@ -1296,6 +1302,7 @@ function applyMoodPublishedStyle() {
 
 const dyWords = (s) => (s.trim() ? s.trim().split(/\s+/).length : 0);
 const dyDayKey = (ts) => { const d = new Date(ts); return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`; };
+
 function dyMoodClass(m) {
   const s = String(m).toLowerCase();
   if (s.includes("chill")) return "dy-m-chill";
@@ -1305,6 +1312,7 @@ function dyMoodClass(m) {
   if (s.includes("tired")) return "dy-m-tired";
   return "";
 }
+
 function dyDayLabel(ts) {
   const today = new Date(); today.setHours(0, 0, 0, 0);
   const d = new Date(ts); d.setHours(0, 0, 0, 0);
@@ -1415,6 +1423,7 @@ function renderDiaryEntries() {
     body.className = "dy-body";
     body.textContent = entry.text;
     card.appendChild(body);
+    if (window.dyFotoRender) dyFotoRender(card, entry.photos);
 
     const foot = document.createElement("div");
     foot.className = "dy-foot";
@@ -1440,8 +1449,10 @@ function renderDiaryEntries() {
 function dyUpdateCount() {
   if (dyCount && diaryInput) dyCount.textContent = `${dyWords(diaryInput.value)} parole`;
 }
+
 function dyResetForm() {
   dyEditingId = null;
+  if (window.dyFotoReset) dyFotoReset();
   if (diaryInput) diaryInput.value = "";
   if (diaryTitle) diaryTitle.value = "";
   if (saveDiaryBtn) saveDiaryBtn.textContent = "salva nota";
@@ -1450,17 +1461,20 @@ function dyResetForm() {
   if (dyDraft) dyDraft.textContent = "";
   dyUpdateCount();
 }
+
 function dyStartEdit(entry) {
   dyEditingId = entry.id;
-  diaryInput.value = entry.text;
+  diaryInput.value = entry.text || "";
   diaryTitle.value = entry.title || "";
   diaryMood.value = entry.mood;
+  if (window.dyFotoLoad) dyFotoLoad(entry.photos);
   saveDiaryBtn.textContent = "aggiorna nota";
   dyCancelBtn.hidden = false;
   dyUpdateCount();
   diaryInput.scrollIntoView({ behavior: "smooth", block: "center" });
   diaryInput.focus();
 }
+
 function dySaveDraft() {
   if (dyEditingId) return;
   clearTimeout(dyDraftTimer);
@@ -1513,7 +1527,6 @@ if (saveDiaryBtn && diaryInput && diaryMood) {
   diaryTitle.addEventListener("input", dySaveDraft);
   diaryMood.addEventListener("change", dySaveDraft);
 
-  // ripristina bozza
   try {
     const d = JSON.parse(localStorage.getItem(DIARY_DRAFT_KEY) || "null");
     if (d && (d.text || d.title)) {
@@ -1526,13 +1539,15 @@ if (saveDiaryBtn && diaryInput && diaryMood) {
 
   saveDiaryBtn.addEventListener("click", () => {
     const text = diaryInput.value.trim();
-    if (!text) return;
+    const fotos = window.dyFotoGet ? dyFotoGet() : [];
+    if (!text && !fotos.length) return;
     const title = diaryTitle.value.trim();
+
     const entries = getDiaryEntries();
 
     if (dyEditingId) {
       const it = entries.find((x) => x.id === dyEditingId);
-      if (it) { it.text = text; it.title = title; it.mood = diaryMood.value; it.edited = true; }
+      if (it) { it.text = text; it.title = title; it.mood = diaryMood.value; it.edited = true; it.photos = fotos; }
     } else {
       const ts = Date.now();
       entries.unshift({
@@ -1543,7 +1558,8 @@ if (saveDiaryBtn && diaryInput && diaryMood) {
         title,
         text,
         fav: false,
-        published: true
+        published: true,
+        photos: fotos
       });
     }
 
@@ -1571,8 +1587,6 @@ if (exportDiaryBtn) {
 }
 
 renderDiaryEntries();
-
-
 
 // ===== EXTRAS: interazioni in più (non toccano la logica esistente) =====
 (() => {

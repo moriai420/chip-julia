@@ -1,9 +1,17 @@
+/* COOKING MAMA — stesso stile del sito SOFT.SIGNAL: rosa + leopardato (al posto del verde acceso) */
 :root {
   --panel: #eceee9;
   --ink: #1e1f24;
+  --ink-soft: #4e525c;
   --border: #2c2f36;
   --pink: #ff4fa3;
+  --pink-soft: #ff9ecb;
+  /* per cambiare foto basta cambiare questo link (stesso di style.css) */
+  --leopard-url: url("https://i.pinimg.com/736x/b3/d2/80/b3d280bb38c5dc86e8410c78b5618441.jpg");
+  --leopard: var(--leopard-url) center / cover no-repeat, #b98a4e;
+  --leo-outline: -1px -1px 0 #fff, 1px -1px 0 #fff, -1px 1px 0 #fff, 1px 1px 0 #fff, 0 0 5px #fff;
   --font-title: "Space Mono", monospace;
+  --font-body: "JetBrains Mono", "Space Mono", monospace;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; background: transparent; }
@@ -17,33 +25,56 @@ body {
   user-select: none;
   -webkit-touch-callout: none;
 }
+
+/* cornice leopardata + pannello chiaro, come le finestre del sito */
 .cm-device {
   width: 100%;
   max-width: 420px;
-  background: var(--panel);
-  border: 2px solid var(--border);
-  box-shadow: inset 1px 1px 0 #fff, 3px 3px 0 var(--border);
-  border-radius: 8px;
+  border: 6px solid transparent;
+  background:
+    linear-gradient(var(--panel), var(--panel)) padding-box,
+    var(--leopard) border-box;
+  outline: 2px solid var(--border);
+  box-shadow: inset 1px 1px 0 #fff, 4px 4px 0 var(--border);
+  border-radius: 10px;
   padding: 8px;
 }
+
+/* barra titolo rosa */
 .cm-top {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-bottom: 8px;
+  gap: 8px;
+  margin: -2px -2px 8px;
+  padding: 5px 8px;
   font-size: 12px;
   font-weight: 700;
+  color: #fff;
+  background: var(--pink);
+  border: 2px solid var(--border);
+  border-radius: 5px;
+  text-shadow: 1px 1px 0 var(--border);
 }
+
+/* bottoni: leopardati con scritta sempre leggibile */
 .cm-top button {
   font-family: var(--font-title);
   font-size: 10px;
-  background: #e2e5df;
+  font-weight: 700;
   color: var(--ink);
-  border: 1px solid var(--border);
+  background: var(--leopard);
+  text-shadow: var(--leo-outline);
+  border: 2px solid var(--border);
   border-radius: 4px;
-  padding: 3px 8px;
+  box-shadow: inset 1px 1px 0 #fff, 2px 2px 0 var(--border);
+  padding: 4px 9px;
+  min-height: 28px;
   cursor: pointer;
+  touch-action: manipulation;
 }
+.cm-top button:active { transform: translate(1px, 1px); box-shadow: inset 1px 1px 0 #aaa; }
+
 #cmCanvas {
   width: 100%;
   height: auto;

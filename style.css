@@ -5,8 +5,13 @@
   --panel-dark: #25272c;
   --ink: #1e1f24;
   --ink-soft: #4e525c;
-  --lcd-bg: #26381e;
-  --lcd-text: #a7f06b;
+  --lcd-bg: #2a1020;
+  --lcd-text: #ffe3f1;
+  /* LEOPARDATO: al posto del verde acceso. Per cambiare foto basta cambiare questo link */
+  --leopard-url: url("https://i.pinimg.com/736x/b3/d2/80/b3d280bb38c5dc86e8410c78b5618441.jpg");
+  --leopard: var(--leopard-url) center / cover no-repeat, #b98a4e;
+  --lcd-fill: linear-gradient(rgba(30, 8, 20, 0.74), rgba(30, 8, 20, 0.74)), var(--leopard);
+  --leo-outline: -1px -1px 0 #fff, 1px -1px 0 #fff, -1px 1px 0 #fff, 1px 1px 0 #fff, 0 0 5px #fff;
   --pink: #ff4fa3;
   --pink-soft: #ff9ecb;
   --green: #7ce043;
@@ -176,7 +181,7 @@ h1, h2, h3, .main-title, .section-heading, .win-title, .tab-btn, .mp3-song-title
 }
 
 .lcd-pill {
-  background: var(--lcd-bg);
+  background: var(--lcd-fill);
   color: var(--lcd-text);
   font-size: 12px;
   padding: 3px 8px;
@@ -226,7 +231,7 @@ h1, h2, h3, .main-title, .section-heading, .win-title, .tab-btn, .mp3-song-title
 
 /* Capsula del tempo */
 .capsule-box {
-  background: var(--lcd-bg);
+  background: var(--lcd-fill);
   color: var(--lcd-text);
   border: 2px solid var(--border-dark);
   box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.6);
@@ -331,8 +336,10 @@ h1, h2, h3, .main-title, .section-heading, .win-title, .tab-btn, .mp3-song-title
 }
 
 .place-badge.visited {
-  background: var(--green);
-  color: #131c0e;
+  background: var(--leopard);
+  color: var(--ink);
+  font-weight: 700;
+  text-shadow: var(--leo-outline);
 }
 
 .place-desc {
@@ -357,7 +364,7 @@ h1, h2, h3, .main-title, .section-heading, .win-title, .tab-btn, .mp3-song-title
 }
 
 .lcd-screen {
-  background: var(--lcd-bg);
+  background: var(--lcd-fill);
   color: var(--lcd-text);
   border: 2px solid var(--border-dark);
   box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.6);
@@ -473,8 +480,10 @@ h1, h2, h3, .main-title, .section-heading, .win-title, .tab-btn, .mp3-song-title
 }
 
 .retro-btn.green-accent {
-  background: var(--green);
-  color: #131c0e;
+  background: var(--leopard);
+  color: var(--ink);
+  font-weight: 700;
+  text-shadow: var(--leo-outline);
 }
 
 .retro-btn.small-btn {
@@ -527,7 +536,7 @@ h1, h2, h3, .main-title, .section-heading, .win-title, .tab-btn, .mp3-song-title
   flex-direction: column;
   gap: 12px;
   padding: 14px;
-  background: var(--lcd-bg);
+  background: var(--lcd-fill);
   color: var(--lcd-text);
   border: 2px solid var(--border-dark);
   box-shadow: inset 0 0 14px rgba(0, 0, 0, 0.55);
@@ -985,7 +994,7 @@ body.leopard-bg {
 .lcd-track::after { content: " ▸"; }
 
 .countdown {
-  background: var(--lcd-bg); color: var(--lcd-text); border: 2px solid var(--border-dark);
+  background: var(--lcd-fill); color: var(--lcd-text); border: 2px solid var(--border-dark);
   box-shadow: inset 0 0 12px rgba(0,0,0,.6); border-radius: 6px;
   padding: 8px 10px; margin-bottom: 10px; font-size: 12px; text-align: center;
 }
@@ -1015,7 +1024,7 @@ body.leopard-bg {
 
 .bubble-grid {
   display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; padding: 10px;
-  background: var(--lcd-bg); border: 2px solid var(--border-dark); border-radius: 6px;
+  background: var(--lcd-fill); border: 2px solid var(--border-dark); border-radius: 6px;
   box-shadow: inset 0 0 12px rgba(0,0,0,.6); touch-action: none; user-select: none; -webkit-user-select: none;
 }
 .bubble {
@@ -1023,7 +1032,7 @@ body.leopard-bg {
   background: radial-gradient(circle at 30% 28%, #fff 0 12%, var(--pink-soft) 13% 45%, var(--pink) 100%);
   box-shadow: 2px 2px 0 var(--border-dark); transition: transform .08s;
 }
-.bubble:nth-child(3n) { background: radial-gradient(circle at 30% 28%, #fff 0 12%, #c8f5a8 13% 45%, var(--green) 100%); }
+.bubble:nth-child(3n) { background: radial-gradient(circle at 30% 28%, rgba(255,255,255,.95) 0 12%, rgba(255,255,255,0) 14%), var(--leopard); }
 .bubble.popped { background: #1b2a15; box-shadow: inset 2px 2px 0 rgba(0,0,0,.6); transform: scale(.82); }
 
 .box-title { font-family: var(--font-title); font-size: 13px; margin: 0 0 8px; }
@@ -1046,7 +1055,7 @@ body.leopard-bg {
 .cookie-btn.shake { animation: cshake .5s; }
 @keyframes cshake { 20%{transform:rotate(-14deg)} 40%{transform:rotate(12deg)} 60%{transform:rotate(-8deg)} 80%{transform:rotate(6deg)} }
 .cookie-slip {
-  display: none; margin-top: 8px; padding: 12px; background: var(--lcd-bg); color: var(--lcd-text);
+  display: none; margin-top: 8px; padding: 12px; background: var(--lcd-fill); color: var(--lcd-text);
   border: 2px solid var(--border-dark); border-radius: 6px; box-shadow: inset 0 0 12px rgba(0,0,0,.6); font-size: 13px; line-height: 1.6;
 }
 .cookie-slip.show { display: block; animation: unfold .4s ease-out both; }
@@ -1072,7 +1081,7 @@ body.leopard-bg {
 .quiz-prog { font-size: 11px; color: var(--ink-soft); display: flex; justify-content: space-between; }
 .quiz-opts { display: grid; gap: 8px; }
 .quiz-opts .retro-btn { text-align: left; font-size: 12px; min-height: 46px; }
-.quiz-opts .retro-btn.ok { background: var(--green); } .quiz-opts .retro-btn.no { background: #ffd0e4; text-decoration: line-through; }
+.quiz-opts .retro-btn.ok { background: var(--leopard); font-weight: 700; text-shadow: var(--leo-outline); } .quiz-opts .retro-btn.no { background: #ffd0e4; text-decoration: line-through; }
 .quiz-fb { display: none; margin-top: 10px; padding: 10px; background: #fff9fc; border: 1px dashed var(--pink); border-radius: 6px; font-size: 12px; line-height: 1.6; }
 .quiz-fb.show { display: block; }
 .quiz-end { text-align: center; } .quiz-score { font-family: var(--font-title); font-size: 38px; color: var(--pink); }
@@ -1158,13 +1167,6 @@ body.leopard-bg {
 .todo-foot .retro-btn { flex: 1; }
 
 /* TIMER */
-.timer-presets { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 10px; }
-.timer-presets .retro-btn.active-sub { outline: 3px solid var(--border-dark); outline-offset: 1px; }
-.pomo-box { text-align: center; margin-bottom: 10px; }
-.pomo-label { font-size: 11px; color: var(--pink-soft); margin-bottom: 4px; }
-.pomo-display { font-family: var(--font-title); font-size: 38px; line-height: 1.1; }
-.pomo-bar { height: 10px; border: 2px solid var(--lcd-text); border-radius: 3px; margin-top: 10px; overflow: hidden; }
-.pomo-bar i { display: block; height: 100%; width: 0; background: var(--pink); transition: width 0.25s linear; }
 
 /* Playlist: elimina brano aggiunto */
 .track-meta { display: flex; align-items: center; gap: 8px; }
@@ -1181,7 +1183,7 @@ body.leopard-bg {
    ========================================== */
 .dy-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 12px; }
 .dy-stat {
-  background: var(--lcd-bg); color: var(--lcd-text);
+  background: var(--lcd-fill); color: var(--lcd-text);
   border: 2px solid var(--border-dark); border-radius: 6px;
   box-shadow: inset 0 0 8px rgba(0, 0, 0, .5);
   padding: 6px 4px; text-align: center; min-width: 0;
@@ -1359,7 +1361,7 @@ body.leopard-bg {
 .rg-editor[hidden], .rg-result[hidden], .rg-steps[hidden] { display: none; }
 .rg-wave {
   width: 100%; height: 90px; display: block; touch-action: none; cursor: ew-resize;
-  background: var(--lcd-bg); border: 2px solid var(--border-dark); border-radius: 6px;
+  background: var(--lcd-fill); border: 2px solid var(--border-dark); border-radius: 6px;
 }
 .rg-hint { margin: 4px 0 8px; }
 .rg-row { display: flex; align-items: center; gap: 10px; font-family: var(--font-title); font-size: 12px; margin-bottom: 6px; }
@@ -1376,8 +1378,13 @@ body.leopard-bg {
 .rg-steps { margin: 12px 0 0; padding-left: 20px; font-size: 12px; line-height: 1.6; }
 .rg-steps li { margin-bottom: 4px; }
 
-/* PLUS: sotto-menu photo / suonerie */
-.plus-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 12px; }
-.plus-switch .retro-btn { font-size: 11px; padding: 8px 2px; }
-.plus-switch .retro-btn.active-sub { outline: 3px solid var(--border-dark); outline-offset: 1px; }
-.plus-pane { display: none; } .plus-pane.active { display: block; }
+
+/* ==========================================
+   LEOPARDATO anche nel pannello daily meme
+   ========================================== */
+.dm-device .dm-btn.green, .dm-device .dm-btn.green:hover {
+  background: var(--leopard);
+  color: var(--ink);
+  font-weight: 700;
+  text-shadow: var(--leo-outline);
+}

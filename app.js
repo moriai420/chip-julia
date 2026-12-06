@@ -1738,8 +1738,8 @@ const FORTUNES = [
 "oggi il destino ti offre due possibilità: essere puntuale o mantenere il personaggio. sappiamo già quale sceglierai. "
 ];
 const EGG_MESSAGES = {
-  led: "hai trovato il segreto n.1 ✦ nessuno sa che l'hai trovato. tranne me. ti voglio bene.",
-  title: "segreto n.2 ★ sei la mia persona preferita, e questo sito è la prova. ( ˘ ³˘)♥"
+  led: "hai trovato il segreto n.1 ✦ ti voglio bene <3 .(indizio per il segretro n2= up baby)",
+  title: "segreto n.2 ★ sei la mia persona preferita, però devi capire che il genere maschile e quello femminile sono e saranno sempre incompatibili, anche se non ha senso a livello biologico.( ˘ ³˘)♥"
 };
 
 (() => {
@@ -1845,7 +1845,7 @@ const EGG_MESSAGES = {
     const days = Math.floor((n - a) / 864e5);
     let y = n.getFullYear() - a.getFullYear(), m = n.getMonth() - a.getMonth();
     if (m < 0 || (m === 0 && n.getDate() < a.getDate())) { y--; m += 12; }
-    const box = mk("div", "countdown"); box.innerHTML = `ci sonosciamo da <strong>${days}</strong> giorni (${y} anni e ${(m + 12) % 12} mesi) ♥`;
+    const box = mk("div", "countdown"); box.innerHTML = `ci conosciamo da <strong>${days}</strong> giorni (${y} anni e ${(m + 12) % 12} mesi) ♥`;
     lb.prepend(box);
   }
 
@@ -1962,7 +1962,7 @@ const EGG_MESSAGES = {
 })();
 
 // ==========================================
-// 8. TODO (appunti + checklist + calendario) & TIMER
+// 8. TODO (appunti + checklist + calendario)
 // ==========================================
 (() => {
   const $ = byId;
@@ -1970,7 +1970,7 @@ const EGG_MESSAGES = {
   const mk = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
   const pad = (n) => String(n).padStart(2, "0");
 
-  // ---------- BOX: cambio sezione (TODO / TIMER / LUOGHI / PHOTO) ----------
+  // ---------- BOX: cambio sezione (TODO / LUOGHI / PHOTO / SUONERIE) ----------
   const switchBtns = document.querySelectorAll("#boxSwitcher .retro-btn");
   const boxSecs = document.querySelectorAll(".box-sec");
   switchBtns.forEach((b) => b.addEventListener("click", () => {
@@ -2099,114 +2099,6 @@ const EGG_MESSAGES = {
     });
   }
   render();
-
-  // ---------- TIMER / POMODORO ----------
-  const POMO_KEY = "nfc_pomo_v1";
-  const display = $("pomoDisplay"), label = $("pomoLabel"), status = $("pomoStatus"), bar = $("pomoBarFill"), countEl = $("pomoCount");
-  if (!display) return;
-  const presets = document.querySelectorAll("#timerPresets .retro-btn");
-  const LABELS = { 25: "SESSIONE FOCUS", 5: "PAUSA BREVE", 15: "PAUSA LUNGA" };
-
-  let minutes = 25, totalMs = 25 * 60000, remainingMs = totalMs, endAt = null, timer = null, ac = null;
-
-  const todayKey = () => { const n = new Date(); return `${n.getFullYear()}-${pad(n.getMonth() + 1)}-${pad(n.getDate())}`; };
-  const getDone = () => { const s = lsGet(POMO_KEY, null); return s && s.day === todayKey() ? s.n : 0; };
-  const paintCount = () => { if (countEl) countEl.textContent = `sessioni focus completate oggi: ${getDone()}`; };
-
-  function beep() {
-    try {
-      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
-      if (ac.state === "suspended") ac.resume();
-      [0, 0.28, 0.56].forEach((t, i) => {
-        const o = ac.createOscillator(), g = ac.createGain();
-        o.type = "square"; o.frequency.value = [660, 880, 1100][i];
-        g.gain.setValueAtTime(0.07, ac.currentTime + t);
-        g.gain.exponentialRampToValueAtTime(0.001, ac.currentTime + t + 0.22);
-        o.connect(g); g.connect(ac.destination); o.start(ac.currentTime + t); o.stop(ac.currentTime + t + 0.24);
-      });
-    } catch {}
-  }
-
-  function paint() {
-    const s = Math.max(0, Math.ceil(remainingMs / 1000));
-    display.textContent = `${pad(Math.floor(s / 60))}:${pad(s % 60)}`;
-    if (label) label.textContent = LABELS[minutes] || "TIMER";
-    if (bar) bar.style.width = `${Math.min(100, Math.max(0, (1 - remainingMs / totalMs) * 100))}%`;
-  }
-
-  function persist() { lsSet("nfc_timer_state_v1", { minutes, remainingMs, endAt }); }
-
-  function stopLoop() { clearInterval(timer); timer = null; }
-
-  function finish(silent) {
-    stopLoop(); endAt = null; remainingMs = 0; paint(); persist();
-    if (minutes === 25) {
-      const s = lsGet(POMO_KEY, null);
-      lsSet(POMO_KEY, { day: todayKey(), n: (s && s.day === todayKey() ? s.n : 0) + 1 });
-      paintCount();
-    }
-    if (status) status.textContent = minutes === 25 ? "tempo scaduto! bravissima ♥ ora fai una pausa." : "pausa finita. si riparte? ✦";
-    if (!silent) { beep(); buzz([200, 100, 200, 100, 400]); }
-  }
-
-  function loop() {
-    remainingMs = endAt - Date.now();
-    if (remainingMs <= 0) return finish(false);
-    paint();
-  }
-
-  function start() {
-    if (timer) return;
-    if (remainingMs <= 0) remainingMs = totalMs;
-    try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === "suspended") ac.resume(); } catch {}
-    endAt = Date.now() + remainingMs;
-    timer = setInterval(loop, 250);
-    if (status) status.textContent = minutes === 25 ? "focus in corso... tu puoi ✦" : "pausa in corso... respira ☾";
-    persist(); loop();
-  }
-
-  function pause() {
-    if (!timer) return;
-    remainingMs = Math.max(0, endAt - Date.now());
-    stopLoop(); endAt = null; persist(); paint();
-    if (status) status.textContent = "in pausa.";
-  }
-
-  function reset() {
-    stopLoop(); endAt = null; remainingMs = totalMs; persist(); paint();
-    if (status) status.textContent = "pronto.";
-  }
-
-  function setPreset(min) {
-    stopLoop(); endAt = null;
-    minutes = min; totalMs = min * 60000; remainingMs = totalMs;
-    presets.forEach((b) => b.classList.toggle("active-sub", Number(b.dataset.minutes) === min));
-    persist(); paint();
-    if (status) status.textContent = "pronto.";
-  }
-
-  presets.forEach((b) => b.addEventListener("click", () => setPreset(Number(b.dataset.minutes))));
-  $("pomoStartBtn").addEventListener("click", start);
-  $("pomoPauseBtn").addEventListener("click", pause);
-  $("pomoResetBtn").addEventListener("click", reset);
-
-  // ripristina il timer se la pagina è stata chiusa/ricaricata mentre girava
-  const saved = lsGet("nfc_timer_state_v1", null);
-  if (saved && LABELS[saved.minutes]) {
-    minutes = saved.minutes; totalMs = minutes * 60000;
-    presets.forEach((b) => b.classList.toggle("active-sub", Number(b.dataset.minutes) === minutes));
-    if (saved.endAt) {
-      remainingMs = saved.endAt - Date.now();
-      if (remainingMs <= 0) { endAt = saved.endAt; finish(true); if (status) status.textContent = "il timer è finito mentre eri via ♥"; }
-      else { endAt = saved.endAt; timer = setInterval(loop, 250); if (status) status.textContent = "timer in corso..."; paint(); }
-    } else {
-      remainingMs = Math.min(totalMs, Math.max(0, saved.remainingMs || totalMs));
-      paint();
-    }
-  } else {
-    paint();
-  }
-  paintCount();
 })();
 
 const memeBtn = document.getElementById("dailyMemeBtn");

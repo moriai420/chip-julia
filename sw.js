@@ -1,8 +1,33 @@
-const V = "softsignal-v9";
-const CORE = ["./", "index.html", "style.css", "app.js", "suonerie.js", "manifest.json", "assets/foto/icon-192.png", "assets/foto/icon-512.png", "tamagochi/pou.html", "tamagochi/pou.css", "tamagochi/pou.js", "cooking-mama/mama.html", "cooking-mama/mama.css", "cooking-mama/mama.js"];
-self.addEventListener("install", (e) => { e.waitUntil(caches.open(V).then((c) => Promise.all(CORE.map((u) => c.add(u).catch(() => {})))).then(() => self.skipWaiting())); });
-self.addEventListener("activate", (e) => { e.waitUntil(caches.keys().then((k) => Promise.all(k.filter((x) => x !== V).map((x) => caches.delete(x)))).then(() => self.clients.claim())); });
-self.addEventListener("fetch", (e) => {
-  if (e.request.method !== "GET") return;
-  e.respondWith(fetch(e.request).then((r) => { if (r.ok && new URL(e.request.url).origin === location.origin) { const cp = r.clone(); caches.open(V).then((c) => c.put(e.request, cp)); } return r; }).catch(() => caches.match(e.request)));
+// Service worker di JULIA'S: tutta la logica e' in extras/sw-core.js (uguale per tutti i siti).
+// Quando aggiorni il sito alza "version": i telefoni scaricano i file nuovi.
+importScripts("extras/sw-core.js");
+SS_SW({
+  id: "giulia",
+  version: 6,
+  core: [
+  "./",
+  "index.html",
+  "style.css",
+  "app.js",
+  "diario-foto.js",
+  "suonerie.js",
+  "manifest.json",
+  "config.js",
+  "site-config.js?v=3",
+  "extras/extras.js?v=3",
+  "extras/extras.css?v=3",
+  "readme/readme.js?v=3",
+  "readme/readme.css?v=3",
+  "meme/bottone.js",
+  "meme/config.js",
+  "meme/daily-meme.css",
+  "meme/daily-meme.html",
+  "meme/daily-meme.js",
+  "cooking-mama/mama.html",
+  "cooking-mama/mama.css",
+  "cooking-mama/mama.js",
+  "tamagochi/pou.html",
+  "tamagochi/pou.css",
+  "tamagochi/pou.js"
+]
 });

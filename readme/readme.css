@@ -131,3 +131,72 @@
 .rm-dots { display: flex; gap: 5px; justify-content: center; padding: 0 12px; flex-wrap: wrap; }
 .rm-dot { width: 9px; height: 9px; padding: 0; border: 1px solid var(--rm-border); border-radius: 50%; background: #fff; cursor: pointer; }
 .rm-dot.on { background: var(--rm-accent); }
+
+/* ---------- novità, temi, accessibilità e scrivimi (GIULIA) ---------- */
+.rm-icon-img { position: relative; }
+.rm-badge {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  border-radius: 999px;
+  background: var(--rm-accent);
+  color: #ffffff;
+  border: 2px solid var(--rm-border);
+  font-family: var(--font-title, "Space Mono", monospace);
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 14px;
+  text-align: center;
+}
+.rm-row-btns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-bottom: 8px; }
+.rm-textarea {
+  width: 100%;
+  box-sizing: border-box;
+  margin-bottom: 8px;
+  padding: 8px;
+  font-family: var(--font-body, "JetBrains Mono", monospace);
+  font-size: 13px;
+  color: var(--rm-ink);
+  background: #ffffff;
+  border: 2px solid var(--rm-border);
+  border-radius: 5px;
+  resize: vertical;
+}
+
+body.theme-dark {
+  --rm-panel: #241920;
+  --rm-ink: #fff0f7;
+  --rm-ink-soft: #d4b5c4;
+  --rm-border: #120b0f;
+  --rm-tint: #421f32;
+  --rm-bold: #ff85c0;
+}
+body.theme-dark .rm-textarea,
+body.theme-dark .rm-close,
+body.theme-dark .rm-btn:not(.rm-accent):not(.rm-next) {
+  background: #33232d;
+  color: #fff0f7;
+}
+
+body.theme-contrast {
+  --rm-panel: #ffffff;
+  --rm-ink: #000000;
+  --rm-ink-soft: #111111;
+  --rm-border: #000000;
+  --rm-tint: #ffffff;
+  --rm-bold: #000000;
+}
+
+body.large-text .rm-body { font-size: 15px; }
+body.large-text .rm-note,
+body.large-text .rm-status { font-size: 13.5px; }
+
+body.reduce-motion .rm-icon,
+body.reduce-motion .rm-btn,
+body.reduce-motion .rm-overlay {
+  transition: none !important;
+  animation: none !important;
+}

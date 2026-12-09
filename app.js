@@ -1706,12 +1706,7 @@ if (letterBody) {
   }
 })();
 // ===== EXTRAS 2: personalizza qui i testi! =====
-const OPEN_WHEN = [
-  { id: "triste",  label: "💧 quando sei triste", text: "ehi baka. lo so che adesso fa schifo e che 'mi sento così' non basta a spiegarlo. non devi stare bene per forza. respira, bevi acqua e se vuoi chiamami. ci sta stare male, ma non da sola ♥" },
-  { id: "dormi",   label: "🌙 quando non riesci a dormire", text: "il cervello non spegne? classico. lascia il telefono, respira e domani ne parliamo in call. buonanotte amo." },
-  { id: "litigio", label: "💢 quando sei incazzata", text: "porcodio, lo so. scrivi tutto nel diario, sfogati, poi bevi qualcosa. dopo, se vuoi, ti ascolto." },
-  { id: "2027",    label: "✨ gennaio 2027", text: "buon 2027 giulia. te lo meriti tutto. (scrivi qui il tuo messaggio vero)", unlock: "2027-01-01" }
-];
+
 const FORTUNES = [
 "frocia ＞︿＜",
 "bevi un bicchiere d'acqua, baka.",
@@ -1812,31 +1807,17 @@ const EGG_MESSAGES = {
   };
   multiTap(document.querySelector(".status-led"), 5, EGG_MESSAGES.led);
   multiTap(document.querySelector(".main-title"), 7, EGG_MESSAGES.title);
-})();
+
 // ===== EXTRAS 3 (personalizza le costanti qui) =====
 (() => {
   const FRIEND_SINCE = "2022-06-30"; // primo messaggio nella chat
-  const VOUCHERS = ["1 abbraccio stritolante", "1 serata film (scelgo io, no lamentele)", "1 sushi offerto", "1 call senza interruzioni", "1 consiglio non richiesto (valido per sempre)", "1 'va bene amo' a comando", "1 foto in un photobooth vero", "1 uscita improvvisa, no scuse"];
-  const BUCKET = ["mangiare sushi insieme", "maratona di film con tutti gli snack", "tornare al mare", "un viaggio solo noi due", "una foto in un photobooth vero", "un concerto", "una serata senza telefono (ci proviamo)"];
-  const QUIZ = [
-    ["Chi ha scritto per primo il 30 giugno 2022?", ["io", "tu", "nessuno, ci siamo incrociate", "un bot"], 0, "ho aperto io con un 'sono sere'. iconico."],
-    ["Chi scrive di più nella chat?", ["io", "tu", "pari", "il gruppo"], 1, "tu: circa 26.000 messaggi contro i miei 23.700."],
-    ["Qual è la tua emoji più usata?", ["💀", "😭", "😍", "🥺"], 1, "😭 oltre 300 volte. sempre in lutto, giustamente."],
-    ["Chi dice più spesso 'porcodio'?", ["io", "tu", "uguale", "ele"], 0, "io: 323 volte contro le tue 186."],
-    ["Chi dice più spesso 'baka'?", ["io", "tu", "nessuna", "manu"], 1, "tu 32 volte, io 5. baka sei tu."],
-    ["Chi chiede 'scusa' più spesso?", ["io", "tu", "mai", "entrambe uguali"], 1, "tu: 161 volte contro 75. non serve, ma ci sta."],
-    ["Quale frase dico più spesso?", ["ci sta", "mi sento così", "va bene amo", "boia"], 0, "'ci sta' quasi 400 volte."],
-    ["Quante chiamate vocali (comprese le perse) abbiamo fatto circa?", ["100", "300", "oltre 600", "1000+"], 2, "più di 630. basta voice, scrivi!"],
-    ["A che ora ci scriviamo di più?", ["le 3 di notte", "le 9", "le 14", "le 22"], 2, "le 14 vincono, seguite dalle 12."],
-    ["Record di giorni di fila in cui ci siamo scritte?", ["30", "100", "244", "365"], 2, "244 giorni consecutivi. non ci stacchiamo."]
-  ];
-  const END = [[3, "mmm... ripassa la chat baka ＞︿＜"], [6, "non male! ma potevi fare meglio (¬_¬)"], [8, "wow, mi conosci davvero! ♥"], [10, "perfetta. sei la mia persona. non c'è altro da dire ★"]];
-
   const $ = (id) => document.getElementById(id);
-  const get = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
-  const set = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
-  const mk = (tag, cls, txt) => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
-  const buzz = (n) => { try { navigator.vibrate && navigator.vibrate(n); } catch {} };
+  const mk = (tag, cls, txt) => {
+    const e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (txt != null) e.textContent = txt;
+    return e;
+  };
 
   // contatore amicizia
   const lb = document.querySelector("#tab-letter .panel-body");
@@ -1845,106 +1826,268 @@ const EGG_MESSAGES = {
     const days = Math.floor((n - a) / 864e5);
     let y = n.getFullYear() - a.getFullYear(), m = n.getMonth() - a.getMonth();
     if (m < 0 || (m === 0 && n.getDate() < a.getDate())) { y--; m += 12; }
-    const box = mk("div", "countdown"); box.innerHTML = `ci sonosciamo da <strong>${days}</strong> giorni (${y} anni e ${(m + 12) % 12} mesi) ♥`;
+    const box = mk("div", "countdown");
+    box.innerHTML = `ci conosciamo da <strong>${days}</strong> giorni (${y} anni e ${(m + 12) % 12} mesi) ♥`;
     lb.prepend(box);
   }
+})();
+// ==========================================
+// 7. BOX SWITCHER UNICO (TODO / LUOGHI / STYLE / SUONERIE)
+// ==========================================
+(() => {
+  const boxButtons = document.querySelectorAll("#boxSwitcher [data-box]");
+  const boxSections = document.querySelectorAll(".box-sec");
+  if (!boxButtons.length || !boxSections.length) return;
 
-  // sezioni BOX: gestite nel blocco "8. TODO & TIMER" in fondo al file
+  function openBox(target) {
+    boxButtons.forEach((btn) => {
+      btn.classList.toggle("active-sub", btn.dataset.box === target);
+    });
 
-  // QUIZ
-  const qz = $("quizArea");
-  if (qz) {
-    let i = 0, score = 0;
-    const shuf = (a) => a.map((v, k) => [Math.random(), k]).sort((p, q) => p[0] - q[0]).map((p) => p[1]);
-    const render = () => {
-      qz.innerHTML = "";
-      if (i >= QUIZ.length) {
-        const best = Math.max(get("nfc_quiz_best_v1", 0), score); set("nfc_quiz_best_v1", best);
-        const w = mk("div", "quiz-end"); w.append(mk("div", "quiz-score", `${score}/${QUIZ.length}`), mk("p", "", END.find((e) => score <= e[0])[1]), mk("p", "helper-text", `record: ${best}/${QUIZ.length}`));
-        const r = mk("button", "retro-btn pink-accent", "RIFAI"); r.type = "button"; r.onclick = () => { i = 0; score = 0; render(); };
-        w.append(r); qz.append(w); return;
-      }
-      const [q, opts, ok, fb] = QUIZ[i];
-      const pr = mk("div", "quiz-prog"); pr.append(mk("span", "", `domanda ${i + 1}/${QUIZ.length}`), mk("span", "", `punti: ${score}`));
-      const ul = mk("div", "quiz-opts"), f = mk("div", "quiz-fb"), btns = [];
-      shuf(opts).forEach((oi) => {
-        const b = mk("button", "retro-btn", opts[oi]); b.type = "button"; btns.push([b, oi]);
-        b.onclick = () => {
-          btns.forEach(([x, k]) => { x.disabled = true; if (k === ok) x.classList.add("ok"); else if (x === b) x.classList.add("no"); });
-          if (oi === ok) { score++; buzz(20); } else buzz([30, 40, 30]);
-          f.textContent = fb; f.classList.add("show");
-          const nx = mk("button", "retro-btn green-accent full-width", i + 1 < QUIZ.length ? "AVANTI ▶" : "VEDI RISULTATO"); nx.type = "button"; nx.onclick = () => { i++; render(); }; f.after(nx);
-        };
-        ul.append(b);
-      });
-      qz.append(pr, mk("div", "quiz-q", q), ul, f);
-    };
-    render();
-  }
-
-  // BUONI
-  const vl = $("voucherList");
-  if (vl) {
-    const used = get("nfc_vouchers_v1", {});
-    VOUCHERS.forEach((v, idx) => {
-      const row = mk("div", "vch"), left = mk("span", "", v), btn = mk("button", "retro-btn small-btn pink-accent", "RISCATTA");
-      btn.type = "button"; const small = mk("small");
-      const paint = () => { row.classList.toggle("used", !!used[idx]); if (used[idx]) { small.textContent = "riscattato il " + used[idx]; btn.style.display = "none"; } };
-      btn.onclick = () => { if (confirm("riscattare questo buono? poi non si torna indietro ♥")) { used[idx] = new Date().toLocaleDateString("it-IT"); set("nfc_vouchers_v1", used); buzz(40); paint(); } };
-      left.append(small); row.append(left, btn); vl.append(row); paint();
+    boxSections.forEach((sec) => {
+      const isMatch = sec.id === `box-${target}`;
+      sec.classList.toggle("active", isMatch);
+      sec.hidden = !isMatch;
     });
   }
 
-  // BUCKET LIST
-  const bl = $("bucketList");
-  if (bl) {
-    let items = get("nfc_bucket_v1", null) || BUCKET.map((t) => ({ t, d: false, own: false }));
-    const save = () => set("nfc_bucket_v1", items);
-    const draw = () => {
-      bl.innerHTML = "";
-      items.forEach((it, k) => {
-        const r = mk("label", "bk" + (it.d ? " done" : "")), c = mk("input"); c.type = "checkbox"; c.checked = it.d;
-        c.onchange = () => { it.d = c.checked; save(); buzz(15); draw(); };
-        r.append(c, mk("span", "", it.t));
-        if (it.own) { const x = mk("button", "delete-note-btn", "✕"); x.type = "button"; x.onclick = (e) => { e.preventDefault(); items.splice(k, 1); save(); draw(); }; r.append(x); }
-        bl.append(r);
-      });
-      $("bucketCount").textContent = `${items.filter((i) => i.d).length}/${items.length} fatte`;
-    };
-    $("bucketAddBtn").onclick = () => { const inp = $("bucketInput"), t = inp.value.trim(); if (!t) return; items.push({ t, d: false, own: true }); inp.value = ""; save(); draw(); };
-    $("bucketInput").addEventListener("keydown", (e) => { if (e.key === "Enter") $("bucketAddBtn").click(); });
-    draw();
+  boxButtons.forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const target = btn.dataset.box;
+      if (target) openBox(target);
+    });
+  });
+
+  const initialBtn = document.querySelector("#boxSwitcher .active-sub[data-box]") || boxButtons[0];
+  if (initialBtn && initialBtn.dataset.box) {
+    openBox(initialBtn.dataset.box);
+  }
+})();
+
+  // ==========================================
+  // STYLE WISHLIST (griglia foto+nome -> dettaglio con foto a destra + indietro)
+  // ==========================================
+(() => {
+  const STYLE_KEY = "giulia_style_wishlist_v1";
+  let items = lsGet(STYLE_KEY, []);
+  if (!Array.isArray(items)) items = [];
+  let activeId = null;
+
+  const save = () => lsSet(STYLE_KEY, items);
+  const gridView = byId("styleGridView");
+  const detailView = byId("styleDetailView");
+  const gridEl = byId("styleGrid");
+  const msgEl = byId("styleMsg");
+  const plusApi = setupPlus("stylePlusBtn", "styleAddPanel", () => {
+    const inp = byId("styleNameInput");
+    if (inp) inp.focus();
+  });
+
+  function photoToDataUrl(file) {
+    return new Promise((resolve) => {
+      if (!file) return resolve("");
+      if (file.type === "image/gif") {
+        const r = new FileReader();
+        r.onload = () => resolve(r.result || "");
+        r.onerror = () => resolve("");
+        r.readAsDataURL(file);
+        return;
+      }
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        const maxSide = 900;
+        const ratio = Math.min(1, maxSide / Math.max(img.naturalWidth, img.naturalHeight));
+        const c = document.createElement("canvas");
+        c.width = Math.max(1, Math.round(img.naturalWidth * ratio));
+        c.height = Math.max(1, Math.round(img.naturalHeight * ratio));
+        c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+        URL.revokeObjectURL(url);
+        resolve(c.toDataURL("image/jpeg", 0.82));
+      };
+      img.onerror = () => {
+        URL.revokeObjectURL(url);
+        resolve("");
+      };
+      img.src = url;
+    });
   }
 
-  // PHOTOBOOTH
-  const vid = $("pbVideo"), cv = $("pbCanvas");
-  if (vid && cv) {
-    const ctx = cv.getContext("2d"); let stream = null, frame = 0;
-    const stk = { "♥": true, "★": true, BAKA: false }, FR = [["#ff4fa3", "#fff9fc"], ["#7ce043", "#1b2a15"], ["#25272c", "#ff9ecb"]];
-    const hint = $("pbHint"), cnt = $("pbCount"), dl = $("pbDownload");
-    const show = (c) => { vid.style.display = c ? "none" : "block"; cv.style.display = c ? "block" : "none"; };
-    const compose = (src, sw, sh) => {
-      cv.width = 480; cv.height = 640; const r = Math.max(480 / sw, 640 / sh), w = sw * r, h = sh * r;
-      ctx.save(); ctx.translate(480, 0); ctx.scale(-1, 1); ctx.drawImage(src, (480 - w) / 2, (640 - h) / 2, w, h); ctx.restore();
-      const [c1, c2] = FR[frame]; ctx.lineWidth = 26; ctx.strokeStyle = c1; ctx.strokeRect(13, 13, 454, 614); ctx.lineWidth = 4; ctx.strokeStyle = c2; ctx.strokeRect(30, 30, 420, 580);
-      ctx.fillStyle = c1; ctx.fillRect(0, 590, 480, 50); ctx.fillStyle = c2; ctx.font = "bold 18px 'Space Mono', monospace"; ctx.textAlign = "center"; ctx.fillText("SOFT.SIGNAL ♥ " + new Date().toLocaleDateString("it-IT"), 240, 622);
-      ctx.font = "56px sans-serif"; if (stk["♥"]) { ctx.fillStyle = "#ff4fa3"; ctx.fillText("♥", 70, 110); ctx.fillText("♥", 410, 520); }
-      if (stk["★"]) { ctx.fillStyle = "#ffd84d"; ctx.fillText("★", 410, 110); ctx.fillText("✦", 70, 520); }
-      if (stk.BAKA) { ctx.font = "bold 84px 'Space Mono', monospace"; ctx.lineWidth = 8; ctx.strokeStyle = "#25272c"; ctx.strokeText("BAKA", 240, 330); ctx.fillStyle = "#ff4fa3"; ctx.fillText("BAKA", 240, 330); }
-      dl.href = cv.toDataURL("image/png"); dl.style.display = "inline-block"; show(true); buzz(30);
-    };
-    $("pbStart").onclick = async () => {
-      try { stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" }, audio: false }); vid.srcObject = stream; await vid.play(); hint.style.display = "none"; show(false); dl.style.display = "none"; }
-      catch { hint.textContent = "camera non disponibile: usa 'CARICA FOTO' qui sotto"; }
-    };
-    $("pbShot").onclick = () => {
-      if (!stream) return $("pbStart").click(); show(false); let n = 3; cnt.textContent = n;
-      const t = setInterval(() => { n--; if (n > 0) { cnt.textContent = n; buzz(10); } else { clearInterval(t); cnt.textContent = ""; compose(vid, vid.videoWidth, vid.videoHeight); } }, 900);
-    };
-    $("pbFile").onchange = (e) => { const f = e.target.files[0]; if (!f) return; const im = new Image(); im.onload = () => { hint.style.display = "none"; compose(im, im.width, im.height); }; im.src = URL.createObjectURL(f); };
-    $("pbFrame").onclick = () => { frame = (frame + 1) % FR.length; };
-    document.querySelectorAll("[data-stk]").forEach((b) => { b.onclick = () => { stk[b.dataset.stk] = !stk[b.dataset.stk]; b.classList.toggle("on", stk[b.dataset.stk]); }; b.classList.toggle("on", stk[b.dataset.stk]); });
+  function renderShopValue(container, rawShop) {
+    container.innerHTML = "";
+    const val = (rawShop || "").trim();
+    if (!val) {
+      container.textContent = "—";
+      return;
+    }
+    const match = val.match(/https?:\/\/\S+/i);
+    if (match) {
+      const linkUrl = match[0];
+      const before = val.slice(0, match.index).trim();
+      const after = val.slice(match.index + linkUrl.length).trim();
+      if (before) {
+        const p = document.createElement("div");
+        p.textContent = before;
+        p.style.marginBottom = "4px";
+        container.appendChild(p);
+      }
+      const a = document.createElement("a");
+      a.href = linkUrl;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      a.className = "style-shop-link";
+      a.textContent = "↗ " + (after || linkUrl);
+      container.appendChild(a);
+    } else {
+      container.textContent = val;
+    }
   }
+
+  function showGrid() {
+    activeId = null;
+    if (detailView) detailView.hidden = true;
+    if (gridView) gridView.hidden = false;
+    renderGrid();
+  }
+
+  function openDetail(id) {
+    const item = items.find((x) => x.id === id);
+    if (!item || !detailView || !gridView) return;
+    activeId = item.id;
+    plusApi.close();
+
+    byId("styleDetailTitle").textContent = item.name;
+    byId("styleDetailCost").textContent = item.cost || "—";
+    renderShopValue(byId("styleDetailShop"), item.shop);
+    byId("styleDetailReason").textContent = item.reason || "—";
+    byId("styleDetailDesc").textContent = item.desc || "—";
+
+    const photoEl = byId("styleDetailPhoto");
+    if (item.photo) {
+      photoEl.src = item.photo;
+      photoEl.alt = item.name;
+      photoEl.style.display = "block";
+    } else {
+      photoEl.removeAttribute("src");
+      photoEl.alt = "";
+      photoEl.style.display = "none";
+    }
+
+    gridView.hidden = true;
+    detailView.hidden = false;
+  }
+
+  function renderGrid() {
+    if (!gridEl) return;
+    gridEl.innerHTML = "";
+    if (items.length === 0) {
+      const p = document.createElement("p");
+      p.className = "helper-text";
+      p.style.gridColumn = "1 / -1";
+      p.textContent = "nessun capo salvato. premi + per aggiungerne uno ♥";
+      gridEl.appendChild(p);
+      return;
+    }
+
+    items.forEach((item) => {
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "style-card";
+
+      const thumb = document.createElement("div");
+      thumb.className = "style-card-img";
+      if (item.photo) {
+        const img = document.createElement("img");
+        img.src = item.photo;
+        img.alt = item.name;
+        img.onerror = () => {
+          img.remove();
+          thumb.textContent = "✦";
+        };
+        thumb.appendChild(img);
+      } else {
+        thumb.textContent = "✦";
+      }
+
+      const title = document.createElement("span");
+      title.className = "style-card-name";
+      title.textContent = item.name;
+
+      btn.append(thumb, title);
+      btn.addEventListener("click", () => openDetail(item.id));
+      gridEl.appendChild(btn);
+    });
+  }
+
+  const addBtn = byId("styleAddBtn");
+  if (addBtn) {
+    addBtn.addEventListener("click", async () => {
+      const nameIn = byId("styleNameInput");
+      const costIn = byId("styleCostInput");
+      const shopIn = byId("styleShopInput");
+      const reasonIn = byId("styleReasonInput");
+      const descIn = byId("styleDescInput");
+      const fileIn = byId("stylePhotoFileInput");
+      const urlIn = byId("stylePhotoUrlInput");
+
+      const name = nameIn.value.trim();
+      if (!name) {
+        flash(msgEl, "scrivi almeno il nome del capo ✦");
+        nameIn.focus();
+        return;
+      }
+
+      addBtn.disabled = true;
+      let photo = "";
+      if (fileIn && fileIn.files && fileIn.files[0]) {
+        photo = await photoToDataUrl(fileIn.files[0]);
+      }
+      if (!photo && urlIn && urlIn.value.trim()) {
+        photo = urlIn.value.trim();
+      }
+
+      items.unshift({
+        id: uid("st"),
+        name,
+        cost: costIn ? costIn.value.trim() : "",
+        shop: shopIn ? shopIn.value.trim() : "",
+        reason: reasonIn ? reasonIn.value.trim() : "",
+        desc: descIn ? descIn.value.trim() : "",
+        photo
+      });
+
+      if (!save()) {
+        items.shift();
+        addBtn.disabled = false;
+        return flash(msgEl, "spazio pieno: riduci foto o elimina qualche voce", 4000);
+      }
+
+      [nameIn, costIn, shopIn, reasonIn, descIn, fileIn, urlIn].forEach((el) => {
+        if (el) el.value = "";
+      });
+      addBtn.disabled = false;
+      renderGrid();
+      plusApi.close();
+    });
+  }
+
+  const backBtn = byId("styleBackBtn");
+  if (backBtn) backBtn.addEventListener("click", showGrid);
+
+  const delBtn = byId("styleDeleteBtn");
+  if (delBtn) {
+    delBtn.addEventListener("click", () => {
+      if (!activeId) return;
+      const target = items.find((x) => x.id === activeId);
+      if (!confirm(`eliminare "${target ? target.name : "questo capo"}"?`)) return;
+      items = items.filter((x) => x.id !== activeId);
+      save();
+      showGrid();
+    });
+  }
+
+  renderGrid();
+})();
 
   // INTRO "BOOT" dopo il codice
   const lock = $("lockScreen");

@@ -200,103 +200,144 @@ h1, h2, h3, .main-title, .section-heading, .win-title, .tab-btn, .mp3-song-title
 }
 
 
-/* Perle della chat */
-.quotes-list {
+/* ==========================================
+   STYLE WISHLIST (griglia solo foto+nome -> dettaglio foto a destra)
+   ========================================== */
+.style-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+}
+
+.style-card {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-}
-
-.quote-card {
+  padding: 0;
   background: #ffffff;
+  color: var(--ink);
   border: 2px solid var(--border-dark);
-  border-left: 4px solid var(--pink);
-  border-radius: 6px;
-  padding: 10px 12px;
+  border-radius: 8px;
   box-shadow: 2px 2px 0 var(--border-dark);
-}
-
-.quote-text {
-  font-size: 13px;
-  line-height: 1.5;
-  margin-bottom: 6px;
-}
-
-.quote-meta {
-  display: flex;
-  justify-content: space-between;
-  font-size: 11px;
-  color: var(--ink-soft);
-}
-
-/* Capsula del tempo */
-.capsule-box {
-  background: var(--lcd-fill);
-  color: var(--lcd-text);
-  border: 2px solid var(--border-dark);
-  box-shadow: inset 0 0 12px rgba(0, 0, 0, 0.6);
-  border-radius: 6px;
-  padding: 14px;
-  font-size: 13px;
-  line-height: 1.6;
-}
-
-.capsule-lock {
+  cursor: pointer;
+  overflow: hidden;
   text-align: center;
 }
 
-.capsule-timer {
-  font-family: var(--font-title);
-  font-size: 16px;
-  color: var(--pink-soft);
-  margin: 8px 0;
+.style-card:active {
+  transform: translate(1px, 1px);
+  box-shadow: 1px 1px 0 var(--border-dark);
 }
 
-.capsule-message {
-  background: #fff9fc;
-  color: var(--ink);
-  border: 1px dashed var(--pink);
-  border-radius: 6px;
-  padding: 12px;
-  white-space: pre-line;
-}
-
-/* Moodboard / Vibe del momento */
-.mood-grid {
+.style-card-img {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  background: #fffaf4;
+  border-bottom: 2px solid var(--border-dark);
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  place-items: center;
+  font-family: var(--font-title);
+  font-size: 26px;
+  overflow: hidden;
+}
+
+.style-card-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.style-card-name {
+  padding: 8px 6px;
+  font-family: var(--font-title);
+  font-size: 11px;
+  font-weight: 700;
+  word-break: break-word;
+}
+
+.style-detail[hidden] {
+  display: none;
+}
+
+.style-detail-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
   gap: 8px;
+  margin-bottom: 12px;
 }
 
-.mood-tile {
-  background: #ffffff;
+.style-detail-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(120px, 46%);
+  gap: 12px;
+  align-items: start;
+  background: #fffaf4;
   border: 2px solid var(--border-dark);
-  border-radius: 6px;
+  border-radius: 8px;
   padding: 10px;
-  box-shadow: 2px 2px 0 var(--border-dark);
 }
 
-.mood-tag {
-  display: inline-block;
-  background: var(--pink);
-  color: #ffffff;
+.style-detail-info {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+.style-detail-title {
+  font-family: var(--font-title);
+  font-size: 15px;
+  font-weight: 700;
+  margin: 0;
+  word-break: break-word;
+}
+
+.style-field {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.style-label {
   font-family: var(--font-title);
   font-size: 10px;
-  padding: 2px 6px;
-  border-radius: 3px;
-  margin-bottom: 6px;
-}
-
-.mood-title {
-  font-family: var(--font-title);
-  font-size: 13px;
-  margin-bottom: 4px;
-}
-
-.mood-note {
-  font-size: 12px;
   color: var(--ink-soft);
 }
+
+.style-val {
+  font-size: 12px;
+  white-space: pre-line;
+  word-break: break-word;
+}
+
+.style-shop-link {
+  color: var(--pink);
+  font-weight: 700;
+  word-break: break-all;
+}
+
+.style-detail-photo-wrap {
+  width: 100%;
+}
+
+.style-detail-photo {
+  width: 100%;
+  max-height: 300px;
+  object-fit: cover;
+  border: 2px solid var(--border-dark);
+  border-radius: 6px;
+  background: #ffffff;
+  display: block;
+}
+
+@media (max-width: 420px) {
+  .style-detail-layout {
+    grid-template-columns: minmax(0, 1fr) 125px;
+    gap: 8px;
+  }
+}
+
 
 /* Luoghi del cuore */
 .places-list {

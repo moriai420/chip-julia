@@ -1738,8 +1738,8 @@ const FORTUNES = [
 "oggi il destino ti offre due possibilità: essere puntuale o mantenere il personaggio. sappiamo già quale sceglierai. "
 ];
 const EGG_MESSAGES = {
-  led: "hai trovato il segreto n.1 ✦ ti voglio bene <3 .(indizio per il segretro n2= up baby)",
-  title: "segreto n.2 ★ sei la mia persona preferita, però devi capire che il genere maschile e quello femminile sono e saranno sempre incompatibili, anche se non ha senso a livello biologico.( ˘ ³˘)♥"
+  led: "hai trovato il segreto n.1 ✦ nessuno sa che l'hai trovato. tranne me. ti voglio bene.",
+  title: "segreto n.2 ★ sei la mia persona preferita, e questo sito è la prova. ( ˘ ³˘)♥"
 };
 
 (() => {
@@ -1845,7 +1845,7 @@ const EGG_MESSAGES = {
     const days = Math.floor((n - a) / 864e5);
     let y = n.getFullYear() - a.getFullYear(), m = n.getMonth() - a.getMonth();
     if (m < 0 || (m === 0 && n.getDate() < a.getDate())) { y--; m += 12; }
-    const box = mk("div", "countdown"); box.innerHTML = `ci conosciamo da <strong>${days}</strong> giorni (${y} anni e ${(m + 12) % 12} mesi) ♥`;
+    const box = mk("div", "countdown"); box.innerHTML = `ci sonosciamo da <strong>${days}</strong> giorni (${y} anni e ${(m + 12) % 12} mesi) ♥`;
     lb.prepend(box);
   }
 
@@ -2101,24 +2101,27 @@ const EGG_MESSAGES = {
   render();
 })();
 
+// Pannello daily meme (vecchio): si collega solo se bottone e pannello esistono nella pagina
 const memeBtn = document.getElementById("dailyMemeBtn");
 const memePanel = document.getElementById("dailyMemePanel");
 const closeMemeBtn = document.getElementById("closeMemePanel");
 
-function toggleMemePanel(forceState) {
-  const nextState = typeof forceState === "boolean"
-    ? forceState
-    : !memePanel.classList.contains("is-open");
+if (memeBtn && memePanel && closeMemeBtn) {
+  const toggleMemePanel = (forceState) => {
+    const nextState = typeof forceState === "boolean"
+      ? forceState
+      : !memePanel.classList.contains("is-open");
 
-  memePanel.hidden = !nextState;
-  memePanel.classList.toggle("is-open", nextState);
-  memeBtn.setAttribute("aria-expanded", String(nextState));
+    memePanel.hidden = !nextState;
+    memePanel.classList.toggle("is-open", nextState);
+    memeBtn.setAttribute("aria-expanded", String(nextState));
+  };
+
+  memeBtn.addEventListener("click", () => toggleMemePanel());
+  closeMemeBtn.addEventListener("click", () => toggleMemePanel(false));
+
+  // Chiude se clicchi fuori dal riquadro
+  memePanel.addEventListener("click", (e) => {
+    if (e.target === memePanel) toggleMemePanel(false);
+  });
 }
-
-memeBtn.addEventListener("click", () => toggleMemePanel());
-closeMemeBtn.addEventListener("click", () => toggleMemePanel(false));
-
-// Chiude se clicchi fuori dal riquadro
-memePanel.addEventListener("click", (e) => {
-  if (e.target === memePanel) toggleMemePanel(false);
-});

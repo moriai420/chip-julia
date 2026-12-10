@@ -12,7 +12,10 @@
   const EXTRA_KEYS = ["rm_settings_v1", "rm_diary_pin_v1"];
   const DB_NAMES = SITE.dbNames || [];
   const DB_OK = /nfc|diar|foto|blob/i;
-  const mine = (k) => EXTRA_KEYS.includes(k) || PREFIXES.some((p) => k.startsWith(p));
+  // BACKUP TOTALE: salva TUTTE le chiavi del sito, tranne quelle tecniche qui sotto.
+  // Cosi' una sezione nuova (con qualsiasi nome di chiave) finisce nel backup senza toccare la config.
+  const SKIP = [/^g_state$/, /^_grecaptcha/, /^rm_seen/, /^firebase:/, /^loglevel/];
+  const mine = (k) => EXTRA_KEYS.includes(k) || PREFIXES.some((p) => k.startsWith(p)) || !SKIP.some((r) => r.test(k));
 
   const ua = navigator.userAgent || "";
   const isIOS = /iPhone|iPad|iPod/.test(ua) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
@@ -56,13 +59,13 @@
     const out = new Set(DB_NAMES);
     try {
       if (window.indexedDB && indexedDB.databases) {
-        for (const d of await indexedDB.databases()) if (d.name && (DB_NAMES.includes(d.name) || (!DB_NAMES.length && DB_OK.test(d.name)))) out.add(d.name);
+        for (const d of await indexedDB.databases()) if (d.name && true) out.add(d.name);
       }
     } catch {}
     if (!out.size) out.add("nfc_blobs_v1");
     return [...out];
   }
-  const okDb = (n) => DB_NAMES.includes(n) || (!DB_NAMES.length && DB_OK.test(n || ""));
+  const okDb = (n) => !!n;
 
   const toDataUrl = (blob) => new Promise((res, rej) => { const r = new FileReader(); r.onload = () => res(r.result); r.onerror = () => rej(r.error); r.readAsDataURL(blob); });
 
@@ -312,10 +315,9 @@
       { id: "move", t: "☰ come ci si muove", h: () => `<ul><li>in alto trovi le schede: <span class="rm-tag">HOME</span> <span class="rm-tag">MP3</span> <span class="rm-tag">MEMORIES</span> <span class="rm-tag">GAMES</span> <span class="rm-tag">DIARY</span> <span class="rm-tag">BOX</span></li><li>la barra <b>CHANNEL</b> sotto il titolo mostra la canzone: toccala per mettere play/pausa.</li><li>ovunque tocchi compaiono dei cuoricini ♥ (si possono spegnere da <b>⚙ impostazioni</b>)</li><li>i bottoni <b>+</b> aprono i moduli per aggiungere cose (si richiudono col +).</li><li>l'icona read-me.exe si nasconde mentre scorri e torna quando ti fermi.</li></ul>` },
       { id: "home", t: "♥ HOME", h: () => `<p>la lettera si apre e si chiude col bottone <b>apri / chiudi</b>.</p>` + (has("cookieBtn") ? `<p>sotto c'è il <b>biscotto della fortuna</b>: uno nuovo ogni giorno, toccalo per aprirlo 🥠</p>` : "") + (has("dmFab") || has("dailyMemePanel") ? `<p>c'è anche il bottone <b>daily meme</b>: ti fa vedere il meme del giorno, con audio e descrizione.</p>` : "") },
       { id: "mp3", t: "♫ MP3 e MEMORIES", h: () => `<p><b>MP3</b>: scegli un brano dalla lista, usa PREV / PLAY / NEXT e la barra per spostarti nel pezzo. col <b>+</b> aggiungi un tuo mp3 con titolo e copertina (anche una GIF).</p><p><b>MEMORIES</b>: sono le gallerie foto. tocca una galleria per vederla a schermo intero, scorri con le frecce o con lo swipe. col <b>+</b> ne crei una nuova, e dentro la galleria il <b>+</b> serve a modificarla, aggiungere foto o associare una canzone.</p>` },
-      { id: "games", t: "XD GAMES", h: () => `<p>in alto scegli il gioco con i bottoni della scheda <span class="rm-tag">GAMES</span>.</p><ul><li><b>pac-man</b>: premi PLAY, muoviti con le frecce, i pulsanti o lo swipe sullo schermo.</li><li><b>cooking mama</b>: prepara piatti buonissimi e ottieni punteggi.</li><li>gli altri giochi si giocano toccando direttamente lo schermo.</li></ul>` },
+      { id: "games", t: "XD GAMES", h: () => `<p>in alto scegli il gioco con i bottoni della scheda <span class="rm-tag">GAMES</span>.</p><ul><li><b>pac-man</b>: premi PLAY, muoviti con le frecce, i pulsanti o lo swipe sullo schermo.</li><li><b>bolle</b>: tocca o trascina il dito sul bubble wrap. antistress.</li><li>gli altri giochi si giocano toccando direttamente lo schermo.</li></ul>` },
       { id: "diary", t: "✎ DIARY", h: () => `<ul><li>scegli il <b>mood</b>, scrivi (il titolo è facoltativo) e premi <b>salva nota</b>.</li><li>non sai cosa scrivere? premi <b>✦ spunto</b>.</li><li>puoi cercare, filtrare per mood, mettere le note tra le <b>★ preferite</b> e usare <b>👁 privacy</b> per sfocare il testo se qualcuno guarda.</li><li><b>esporta .txt</b> scarica tutto il diario come file di testo.</li><li>puoi chiudere il diario con un <b>PIN</b> (pagina <b>🔒 PIN diario</b>).</li></ul>` },
-      { id: "box1", t: "✉ BOX: todo e luoghi", h: () => `<p>la scheda <b>BOX</b> ha 4 sezioni: <span class="rm-tag">TODO</span> <span class="rm-tag">LUOGHI</span> <span class="rm-tag">STYLE</span> <span class="rm-tag">SUONERIE</span></p><p><b>TODO</b>: appunti e cose da fare nella stessa lista. col <b>+</b> aggiungi un'attività, con data e ora se vuoi. <b>esporta calendario</b> crea un file .ics da aprire con Notion Calendar o Google Calendar.</p><p><b>LUOGHI</b>: le mappe con i posti da visitare.</p>` },
-      { id: "photo", t: "◎ BOX: style", h: () => `<p>bottone <b>style</b>: parte del sito che ti aiuta a salvare i capi che desideri, ci puoi mettere il link, costo, motivazione e foto.</p><p>aiuta anche alla sensibilizzazione del chiedersi "mi serve davvero?"</p>` },
+      { id: "box1", t: "✉ BOX: todo e luoghi", h: () => `<p>la scheda <b>BOX</b> ha 4 sezioni: <span class="rm-tag">TODO</span> <span class="rm-tag">LUOGHI</span> <span class="rm-tag">SITES</span> <span class="rm-tag">SUONERIE</span></p><p><b>TODO</b>: appunti e cose da fare nella stessa lista. col <b>+</b> aggiungi un'attività, con data e ora se vuoi. <b>esporta calendario</b> crea un file .ics da aprire con Notion Calendar o Google Calendar.</p><p><b>LUOGHI</b>: le mappe con i posti da visitare.</p>` },
       { id: "suonerie", t: "♪ BOX: suonerie", h: () => `<ol><li>premi <b>SCEGLI UN AUDIO</b> (va bene anche un video).</li><li>trascina la zona chiara sull'onda o usa gli slider <b>inizio</b> e <b>durata</b> (massimo 29 secondi).</li><li>premi <b>ANTEPRIMA</b> per ascoltare, poi <b>CREA SUONERIA</b>.</li><li>su iPhone usa <b>SALVA SU IPHONE</b> e segui i passaggi che compaiono (GarageBand → Condividi → Suoneria).</li></ol><p>puoi usare file audio che hai già (mp3, m4a, wav), note vocali o un video girato da te. se il formato non è supportato, usa <b>CONVERTI AUDIO</b> e riprova.</p>` },
       { id: "install", t: "📲 sulla schermata Home", h: installHtml }
     );

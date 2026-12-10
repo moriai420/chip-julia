@@ -3,28 +3,21 @@ window.SITE = {
   id: "julia",
   name: "SOFT.SIGNAL // JULIA'S",
   // aumenta questo numero ogni volta che aggiorni il sito: compare un pallino sul read-me con le novita'
-  version: 3,
+    // Alza "version" quando aggiorni: fa comparire il pallino "Novità"
+  version: 6,
   changelog: [
-  {
-    "v": 3,
-    "date": "07/12/2026",
-    "items": [
-      "nuove impostazioni: tema notte o contrasto alto, testo grande, meno animazioni, suoni on/off",
-      "il diario si può chiudere con un PIN",
-      "uso offline: puoi salvare foto e brani sul telefono",
-      "backup: esporta e importa i tuoi dati",
-      "tutorial: come mettere il sito sulla schermata Home"
-    ]
-  },
-  {
-    "v": 2,
-    "date": "06/12/2026",
-    "items": [
-      "nuovo read-me.exe con il tutorial",
-      "il daily meme ha un bottone sempre a portata di mano"
-    ]
-  }
-],
+    {
+      v: 6,
+      date: "10/12/2026",
+      items: [
+        "testo piccolo, normale o grande (impostazioni)",
+        "i bottoni non lasciano più macchie di colore quando li tocchi",
+        "backup completo: salva anche la wishlist Style e i siti, e ti dice cosa ha salvato",
+        "read-me riscritto con le info aggiornate"
+      ]
+    }
+  ],
+
   // codice d'ingresso del sito: serve solo per "ho dimenticato il PIN" del diario (deve essere uguale a SECRET_CODE in app_francesca.js)
   unlockCode: "2004",
   // quali dati finiscono nel backup (devono combaciare con le chiavi usate da app_francesca.js)

@@ -180,8 +180,8 @@ function setupPlus(btnId, panelId, onOpen) {
 // ==========================================
 // CODICE INIZIALE + EFFETTO BAKA (2s)
 // ==========================================
-const SECRET_CODE = (window.SITE && window.SITE.unlockCode) || "0812";
-const UNLOCK_KEY = "francesca_unlocked_session_v1";
+const SECRET_CODE = (window.SITE && window.SITE.unlockCode) || "2004";
+const UNLOCK_KEY = "julia_unlocked_session_v1";
 
 const lockScreen = document.getElementById("lockScreen");
 const secretCodeInput = document.getElementById("secretCodeInput");

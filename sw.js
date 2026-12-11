@@ -1,111 +1,141 @@
-// sw-core.js — logica comune dei service worker di tutti i siti.
-// Ogni sito ha un suo file (sw.js, sw_maro.js, ...) con solo:
-//   importScripts("extras/sw-core.js"); SS_SW({ id: "mori", version: 6, core: [ ...file da avere subito... ] });
-// Cosa fa:
-//  - prima rete, poi copia salvata: il sito si aggiorna da solo quando sei online
-//  - foto, audio e video visti (o scaricati col bottone "salva offline") restano nella cache "ss-<id>-assets",
-//    che NON si cancella quando aggiorni la versione
-//  - gli mp3 funzionano offline anche con le richieste "a pezzi" (Range) che fa il player
-self.SS_SW = function (cfg) {
-  const CORE = "softsignal-" + cfg.id + "-v" + cfg.version;
-  const ASSETS = "ss-" + cfg.id + "-assets";
-  const MEDIA = /\.(png|jpe?g|gif|webp|svg|ico|mp3|m4a|aac|wav|ogg|opus|mp4|webm|woff2?)$/i;
+/* sw.js — fa funzionare il sito offline. Va nella stessa cartella di index.html.
+   Se aggiungi canzoni o foto nelle cartelle, scrivile in site-config.js (offlineAssets)
+   e cambia il numero qui sotto (v2 -> v3). */
+const CACHE = "julia-offline-v2";
 
-  self.addEventListener("install", (e) => {
-    e.waitUntil(
-      caches.open(CORE)
-        .then((c) => Promise.all((cfg.core || []).map((u) => c.add(u).catch(() => {}))))
-        .then(() => self.skipWaiting())
-    );
-  });
+self.window = self; // site-config.js scrive in window.SITE
+try {
+  importScripts("site-config.js");
+} catch (e) {}
 
-  self.addEventListener("activate", (e) => {
-    e.waitUntil(
-      caches.keys()
-        .then((ks) => Promise.all(ks.filter((k) => k.startsWith("softsignal-" + cfg.id + "-") && k !== CORE).map((k) => caches.delete(k))))
-        .then(() => self.clients.claim())
-    );
-  });
+const FILES = [
+  ...new Set([
+    "./",
+    "index.html",
+    "assets/foto/icona-sito.png",
+    "manifest.json",
+    "assets/foto/icon-192.png",
+    "meme/daily-meme.css",
+    "style.css",
+    "readme/readme.css",
+    "extras/extras.css",
+    "assets/foto/cover1.gif",
+    "tamagochi/pou.html",
+    "cooking-mama/mama.html",
+    "diario-foto.js",
+    "app.js",
+    "suonerie.js",
+    "config.js",
+    "meme/config.js",
+    "meme/bottone.js",
+    "site-config.js",
+    "extras/extras.js",
+    "readme/readme.js",
+    "meme/daily-meme.html",
+    ...((self.SITE && self.SITE.offlineAssets) || []),
+  ]),
+];
 
-  // risposta "a pezzi" (206) costruita da un file intero salvato in cache
-  async function sliceResponse(req, resp) {
-    const buf = await resp.arrayBuffer();
-    const size = buf.byteLength;
-    const m = /bytes=(\d*)-(\d*)/.exec(req.headers.get("range") || "");
-    let s = 0, e = size - 1;
-    if (m) {
-      if (m[1] === "" && m[2] !== "") { s = Math.max(0, size - parseInt(m[2], 10)); }
-      else { s = parseInt(m[1] || "0", 10); if (m[2] !== "") e = Math.min(size - 1, parseInt(m[2], 10)); }
-    }
-    if (s >= size || s > e) return new Response(null, { status: 416, headers: { "Content-Range": "bytes */" + size } });
-    return new Response(buf.slice(s, e + 1), {
-      status: 206,
-      headers: {
-        "Content-Type": resp.headers.get("Content-Type") || "application/octet-stream",
-        "Content-Range": "bytes " + s + "-" + e + "/" + size,
-        "Content-Length": String(e - s + 1),
-        "Accept-Ranges": "bytes",
-      },
-    });
-  }
-
-  self.addEventListener("fetch", (e) => {
-    const req = e.request;
-    if (req.method !== "GET") return;
-    const url = new URL(req.url);
-    if (url.origin !== location.origin) return;
-
-    if (req.headers.get("range")) {
-      e.respondWith((async () => {
-        const hit = await caches.match(new Request(req.url));
-        if (hit && hit.status === 200) return sliceResponse(req, hit);
-        return fetch(req);
-      })());
-      return;
-    }
-
-    e.respondWith((async () => {
-      try {
-        const r = await fetch(req);
-        if (r && r.status === 200) {
-          const cp = r.clone();
-          caches.open(MEDIA.test(url.pathname) ? ASSETS : CORE).then((c) => c.put(req, cp)).catch(() => {});
-        }
-        return r;
-      } catch (err) {
-        const hit = await caches.match(req);
-        if (hit) return hit;
-        if (req.mode === "navigate") {
-          const idx = (await caches.match("index.html")) || (await caches.match("./"));
-          if (idx) return idx;
-        }
-        return Response.error();
+self.addEventListener("install", (e) => {
+  e.waitUntil(
+    (async () => {
+      const cache = await caches.open(CACHE);
+      // uno alla volta: se un file manca, gli altri vengono salvati lo stesso
+      for (const url of FILES) {
+        try {
+          const res = await fetch(url, { cache: "reload" });
+          if (res.status === 200) await cache.put(url, res);
+        } catch (err) {}
       }
-    })());
-  });
+      await self.skipWaiting();
+    })(),
+  );
+});
 
-  // "salva tutto offline": la pagina manda l'elenco dei file, qui li scarichiamo uno a uno
-  self.addEventListener("message", (e) => {
-    const d = e.data || {};
-    if (d.type !== "cache-urls" || !e.ports || !e.ports[0]) return;
-    const port = e.ports[0];
-    e.waitUntil((async () => {
-      const urls = Array.from(new Set(d.urls || []));
-      const cache = await caches.open(ASSETS);
-      let done = 0, failed = 0, next = 0;
-      const worker = async () => {
-        while (next < urls.length) {
-          const u = urls[next++];
-          try {
-            const r = await fetch(u, { cache: "no-cache" });
-            if (r && r.status === 200) await cache.put(u, r); else failed++;
-          } catch (err) { failed++; }
-          done++;
-          port.postMessage({ type: "progress", done, total: urls.length, failed });
-        }
-      };
-      await Promise.all([worker(), worker(), worker()]);
-      port.postMessage({ type: "done", done, total: urls.length, failed });
-    })());
+self.addEventListener("activate", (e) => {
+  e.waitUntil(
+    (async () => {
+      for (const k of await caches.keys()) if (k.startsWith("julia-offline-") && k !== CACHE) await caches.delete(k);
+      await self.clients.claim();
+    })(),
+  );
+});
+
+// controllo: quali file non sono stati salvati?
+self.addEventListener("message", (e) => {
+  if (e.data !== "check" || !e.ports[0]) return;
+  e.waitUntil(
+    (async () => {
+      const cache = await caches.open(CACHE);
+      const missing = [];
+      for (const url of FILES) if (!(await cache.match(url))) missing.push(url);
+      e.ports[0].postMessage(missing);
+    })(),
+  );
+});
+
+async function fromCache(req) {
+  const cache = await caches.open(CACHE);
+  return (
+    (await cache.match(req.url)) ||
+    (await cache.match(req.url, { ignoreSearch: true })) ||
+    (await caches.match(req.url, { ignoreSearch: true }))
+  );
+}
+
+async function save(req, res) {
+  if (res.status === 200 || res.type === "opaque") (await caches.open(CACHE)).put(req.url, res.clone()).catch(() => {});
+  return res;
+}
+
+// iPhone/iPad chiedono gli mp3 "a pezzi": ritagliamo il pezzo dal file salvato
+async function slice(req, res) {
+  const range = /bytes=(\d*)-(\d*)/.exec(req.headers.get("range") || "");
+  if (!range || res.status !== 200) return res;
+  const blob = await res.blob();
+  let start = range[1] ? Number(range[1]) : blob.size - Number(range[2]);
+  let end = range[1] && range[2] ? Number(range[2]) : blob.size - 1;
+  start = Math.max(0, start);
+  end = Math.min(end, blob.size - 1);
+  return new Response(blob.slice(start, end + 1), {
+    status: 206,
+    headers: {
+      "Content-Type": res.headers.get("Content-Type") || "audio/mpeg",
+      "Content-Range": `bytes ${start}-${end}/${blob.size}`,
+      "Content-Length": String(end - start + 1),
+      "Accept-Ranges": "bytes",
+    },
   });
-};
+}
+
+self.addEventListener("fetch", (e) => {
+  const req = e.request;
+  if (req.method !== "GET" || !req.url.startsWith("http")) return;
+  const url = new URL(req.url);
+  const local = url.origin === location.origin;
+  const font = /fonts\.(googleapis|gstatic)\.com$/.test(url.hostname);
+  if (!local && !font) return; // mappe, link esterni ecc. serve internet
+
+  const media = font || /\.(mp3|m4a|wav|ogg|mp4|jpe?g|png|gif|webp|svg|woff2?)$/i.test(url.pathname);
+
+  e.respondWith(
+    (async () => {
+      if (media) {
+        // foto e musica: prima la copia salvata
+        const hit = await fromCache(req);
+        if (hit) return slice(req, hit);
+        if (req.headers.has("range")) return fetch(req);
+        return save(req, await fetch(req));
+      }
+      try {
+        // pagine e codice: prima internet, così vedi gli aggiornamenti
+        return await save(req, await fetch(req));
+      } catch (err) {
+        let hit = await fromCache(req);
+        if (!hit && req.destination === "document") hit = await fromCache(new Request("index.html"));
+        if (!hit) return Response.error();
+        return hit.redirected ? new Response(hit.body, { headers: hit.headers }) : hit;
+      }
+    })(),
+  );
+});

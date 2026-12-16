@@ -292,7 +292,13 @@
     const unseen = SS && SS.news.unseen();
     if (unseen) P.push({ id: "news", t: "🆕 novità", h: newsHtml, on: () => { SS.news.markSeen(); paintBadge(); } });
     P.push(
-      { id: "welcome", t: "★ benvenuta", h: () => `<p>questo è il tuo spazio: musica, foto, minigiochi, un diario privato e qualche strumento utile.</p><p>tutto quello che scrivi, aggiungi o spunti resta salvato <b>sul tuo dispositivo</b> (non va online). se cambi telefono o cancelli i dati del browser, lo perdi: per questo c'è il <b>💾 backup</b>.</p><p>questo tutorial dura un minuto: usa <b>AVANTI</b> / <b>INDIETRO</b> qui sotto. lo riapri quando vuoi dall'icona <b>read-me.exe</b>.</p>` },
+      { id: "welcome", t: "★ benvenuta", h: () => `<p>questo è il tuo spazio: musica, foto, minigiochi, un diario privato e qualche strumento utile.</p><p>tutto quello che scrivi, aggiungi o spunti resta salvato <b>sul tuo dispositivo</b> (non va online). se cambi telefono o cancelli i dati del browser, lo perdi: per questo c'è il <b>💾 backup</b>.</p><p>questo tutorial dura un minuto: usa <b>AVANTI</b> / <b>INDIETRO</b> qui sotto. lo riapri quando vuoi dall'icona <b>read-me.exe</b>.</p><p>vuoi vedere i bottoni uno per uno, con le frecce? premi qui sotto.</p>`, init: (root) => {
+        if (!window.SSTour) return;
+        const b = el("button", "rm-btn rm-accent rm-wide", "▶ TOUR CON LE FRECCE"); b.type = "button";
+        b.addEventListener("click", () => { close(); window.SSTour.start(); });
+        root.append(b);
+      } },
+      { id: "star", t: "★ la stella", h: () => `<p>la <b>stella</b> accanto al titolo apre il menu:</p><ul><li><b>aura</b>: dashboard con ora, mp3, habits, countdown e scorciatoie. con <b>edit</b> sposti o nascondi i riquadri e scegli il colore in cima.</li><li><b>habits</b>: abitudini da spuntare ogni giorno. toccando un suggerimento si compila nome e kaomoji.</li><li><b>countdown</b>: i giorni che mancano a una data, con foto o kaomoji.` },
       { id: "move", t: "☰ come ci si muove", h: () => `<ul><li>in alto trovi le schede: <span class="rm-tag">HOME</span> <span class="rm-tag">MP3</span> <span class="rm-tag">MEMORIES</span> <span class="rm-tag">GAMES</span> <span class="rm-tag">DIARY</span> <span class="rm-tag">BOX</span></li><li>la barra <b>CHANNEL</b> sotto il titolo mostra la canzone: toccala per mettere play/pausa.</li><li>ovunque tocchi compaiono dei cuoricini ♥ (si possono spegnere da <b>⚙ impostazioni</b>)</li><li>i bottoni <b>+</b> aprono i moduli per aggiungere cose (si richiudono col +).</li><li>l'icona read-me.exe si nasconde mentre scorri e torna quando ti fermi.</li></ul>` },
       { id: "home", t: "♥ HOME", h: () => `<p>la lettera si apre e si chiude col bottone <b>apri / chiudi</b>.</p>` + (has("cookieBtn") ? `<p>sotto c'è il <b>biscotto della fortuna</b>: uno nuovo ogni giorno, toccalo per aprirlo 🥠</p>` : "") + (has("dmFab") || has("dailyMemePanel") ? `<p>c'è anche il bottone <b>daily meme</b>: ti fa vedere il meme del giorno, con audio e descrizione.</p>` : "") },
       { id: "mp3", t: "♫ MP3 e MEMORIES", h: () => `<p><b>MP3</b>: scegli un brano dalla lista, usa PREV / PLAY / NEXT e la barra per spostarti nel pezzo. col <b>+</b> aggiungi un tuo mp3 con titolo e copertina (anche una GIF).</p><p><b>MEMORIES</b>: sono le gallerie foto. tocca una galleria per vederla a schermo intero, scorri con le frecce o con lo swipe. col <b>+</b> ne crei una nuova, e dentro la galleria il <b>+</b> serve a modificarla, aggiungere foto o associare una canzone.</p>` },
@@ -393,6 +399,7 @@
 
   // prima volta: si apre da sola dopo codice d'accesso + intro (una volta sola)
   function autoOpen() {
+    if (window.SSTour) return; // la prima volta parte il tour con le frecce
     if (lsGet(SEEN_KEY) === "1") return;
     let tries = 0;
     const t = setInterval(() => {

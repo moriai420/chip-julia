@@ -1462,7 +1462,6 @@ function renderDiaryEntries() {
   const mf = dyMoodFilter ? dyMoodFilter.value : "";
   const entries = all.filter(
     (e) =>
-      (!dyFavOnly || e.fav) &&
       (!mf || e.mood === mf) &&
       (!q || `${e.title} ${e.text} ${e.mood}`.toLowerCase().includes(q)),
   );
@@ -1483,7 +1482,7 @@ function renderDiaryEntries() {
     }
 
     const card = document.createElement("article");
-    card.className = "diary-note dy-note" + (entry.fav ? " is-fav" : "") + (dyBlur ? " dy-blurred" : "");
+    card.className = "diary-note dy-note" + (dyBlur ? " dy-blurred" : "");
 
     const head = document.createElement("div");
     head.className = "diary-note-head";
@@ -1499,22 +1498,7 @@ function renderDiaryEntries() {
     mood.textContent = entry.mood;
     meta.append(time, mood);
 
-    const favBtn = document.createElement("button");
-    favBtn.type = "button";
-    favBtn.className = "dy-icon-btn" + (entry.fav ? " on" : "");
-    favBtn.setAttribute("aria-label", "preferita");
-    favBtn.textContent = entry.fav ? "★" : "☆";
-    favBtn.addEventListener("click", (ev) => {
-      ev.stopPropagation();
-      const list = getDiaryEntries();
-      const it = list.find((x) => x.id === entry.id);
-      if (it) {
-        it.fav = !it.fav;
-        saveDiaryEntries(list);
-        renderDiaryEntries();
-      }
-    });
-    head.append(meta, favBtn);
+    head.append(meta);
     card.appendChild(head);
 
     if (entry.title) {
@@ -1527,7 +1511,23 @@ function renderDiaryEntries() {
     body.className = "dy-body";
     body.textContent = entry.text;
     card.appendChild(body);
-    if (window.dyFotoRender) dyFotoRender(card, entry.photos);
+    if (Array.isArray(entry.tags) && entry.tags.length) {
+      const row = document.createElement("div");
+      row.className = "dy-tags";
+      entry.tags.forEach((t) => {
+        const chip = document.createElement("span");
+        chip.className = "dy-tag";
+        chip.textContent = "#" + t;
+        row.appendChild(chip);
+      });
+      card.appendChild(row);
+    }
+    // se le foto danno errore, la nota si vede lo stesso
+    try {
+      if (window.dyFotoRender) dyFotoRender(card, entry.photos);
+    } catch (err) {
+      console.error("Errore foto nota:", err);
+    }
 
     const foot = document.createElement("div");
     foot.className = "dy-foot";
@@ -1562,12 +1562,30 @@ function renderDiaryEntries() {
   });
 }
 
+// i tag li gestisce questo file (star-features.js non li tocca)
+window.SS_APP_TAGS = true;
+function dyTagsInput() {
+  let input = document.getElementById("diaryTags");
+  if (!input && diaryTitle) {
+    input = document.createElement("input");
+    input.type = "text";
+    input.id = "diaryTags";
+    input.className = "retro-select";
+    input.maxLength = 120;
+    input.placeholder = "tag separati da virgola: scuola, amore";
+    diaryTitle.after(input);
+  }
+  return input;
+}
+dyTagsInput();
+
 function dyUpdateCount() {
   if (dyCount && diaryInput) dyCount.textContent = `${dyWords(diaryInput.value)} parole`;
 }
 
 function dyResetForm() {
   dyEditingId = null;
+  if (dyTagsInput()) dyTagsInput().value = "";
   if (window.dyFotoReset) dyFotoReset();
   if (diaryInput) diaryInput.value = "";
   if (diaryTitle) diaryTitle.value = "";
@@ -1580,6 +1598,7 @@ function dyResetForm() {
 
 function dyStartEdit(entry) {
   dyEditingId = entry.id;
+  if (dyTagsInput()) dyTagsInput().value = (Array.isArray(entry.tags) ? entry.tags : []).join(", ");
   diaryInput.value = entry.text || "";
   diaryTitle.value = entry.title || "";
   diaryMood.value = entry.mood;
@@ -1671,6 +1690,11 @@ if (saveDiaryBtn && diaryInput && diaryMood) {
     const fotos = window.dyFotoGet ? dyFotoGet() : [];
     if (!text && !fotos.length) return;
     const title = diaryTitle.value.trim();
+    const tags = String(dyTagsInput()?.value || "")
+      .split(/[,、，]/)
+      .map((t) => t.trim().replace(/^#+/, ""))
+      .filter(Boolean)
+      .slice(0, 12);
 
     const entries = getDiaryEntries();
 
@@ -1681,6 +1705,7 @@ if (saveDiaryBtn && diaryInput && diaryMood) {
         it.title = title;
         it.mood = diaryMood.value;
         it.edited = true;
+        it.tags = tags;
         it.photos = fotos;
       }
     } else {
@@ -1692,7 +1717,7 @@ if (saveDiaryBtn && diaryInput && diaryMood) {
         mood: diaryMood.value,
         title,
         text,
-        fav: false,
+        tags,
         published: true,
         photos: fotos,
       });
@@ -1711,7 +1736,7 @@ if (exportDiaryBtn) {
     const content = entries
       .map(
         (e) =>
-          `[${new Date(e.ts).toLocaleString("it-IT", { dateStyle: "short", timeStyle: "short" })}] (${e.mood})${e.fav ? " ★" : ""}\n${e.title ? e.title + "\n" : ""}${e.text}\n-------------------`,
+          `[${new Date(e.ts).toLocaleString("it-IT", { dateStyle: "short", timeStyle: "short" })}] (${e.mood})${(e.tags || []).map((t) => " #" + t).join("")}\n${e.title ? e.title + "\n" : ""}${e.text}\n-------------------`,
       )
       .join("\n");
     const blob = new Blob([content || "Nessuna nota salvata."], { type: "text/plain;charset=utf-8" });

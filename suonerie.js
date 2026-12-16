@@ -594,7 +594,7 @@
       let kind = "";
 
       try {
-        setStatus("registro la suoneria selezionata...");
+        setStatus("registro la suoneria selezionata... (non si è bloccato tranquilla, ci mette un pochino, circa 1min");
         blob = await recordSelection(renderedBuffer);
       } catch (error) {
         console.error(error);
@@ -625,8 +625,8 @@
       $("ringSteps").hidden = extension === "wav";
 
       shareBtn.textContent = extension === "wav"
-        ? "📲 CONDIVIDI IL FILE"
-        : "📲 SALVA SU IPHONE (come suoneria)";
+        ? " CONDIVIDI IL FILE"
+        : " SALVA SU IPHONE (come suoneria)";
 
       resBox.hidden = false;
 

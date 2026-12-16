@@ -1867,7 +1867,7 @@ if (typeof OPEN_WHEN === "undefined") window.OPEN_WHEN = [];
     });
   }
   const hint = document.querySelector("#game-pacman .helper-text");
-  if (hint) hint.textContent = "Frecce, pulsanti o swipe sul gioco. Nemici: E, MANU, ELE, GAY.";
+  if (hint) hint.textContent = "frecce, pulsanti o swipe sul gioco. nemici: E, MANU, ELE, GAY.";
 
   // 6. bubble wrap infinito
   const grid = $("bubbleGrid"),

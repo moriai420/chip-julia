@@ -180,13 +180,13 @@
                 type="text"
                 id="newTrackTitleInput"
                 class="retro-select"
-                placeholder="Titolo brano (opzionale)..."
+                placeholder="titolo brano (opzionale)..."
               />
               <input
                 type="text"
                 id="newTrackArtistInput"
                 class="retro-select"
-                placeholder="Artista / tag (opzionale)..."
+                placeholder="artista / tag (opzionale)..."
               />
               <label class="helper-text" style="margin: 0">Copertina (file immagine/GIF o link):</label>
               <input type="file" id="newTrackCoverFileInput" accept="image/*" class="retro-select" />
@@ -194,7 +194,7 @@
                 type="text"
                 id="newTrackCoverUrlInput"
                 class="retro-select"
-                placeholder="Oppure URL/percorso copertina..."
+                placeholder="oppure URL/percorso copertina..."
               />
               <button type="button" id="addTrackBtn" class="retro-btn green-accent">+ AGGIUNGI ALLA PLAYLIST</button>
 
@@ -206,7 +206,7 @@
                 type="text"
                 id="editTrackCoverUrlInput"
                 class="retro-select"
-                placeholder="Nuovo URL/percorso copertina..."
+                placeholder="nuovo URL/percorso copertina..."
               />
               <button type="button" id="saveTrackCoverBtn" class="retro-btn pink-accent">SALVA COPERTINA</button>
             </div>
@@ -240,18 +240,18 @@
 
             <div id="galleryAddPanel" class="add-panel" hidden>
               <div class="add-panel-title">+ NUOVA GALLERIA</div>
-              <input type="text" id="newGalleryTitleInput" class="retro-select" placeholder="Nome galleria..." />
+              <input type="text" id="newGalleryTitleInput" class="retro-select" placeholder="nome galleria..." />
               <input
                 type="text"
                 id="newGalleryDateInput"
                 class="retro-select"
-                placeholder="Periodo / data (es. estate 2025)..."
+                placeholder="periodo / data (es. estate 2025)..."
               />
               <textarea
                 id="newGalleryDescInput"
                 rows="2"
                 class="retro-textarea"
-                placeholder="Descrizione della galleria..."
+                placeholder="descrizione della galleria..."
               ></textarea>
               <select id="newGalleryTrackSelect" class="retro-select">
                 <option value="">Nessun brano associato</option>
@@ -262,7 +262,7 @@
                 type="text"
                 id="newGalleryPhotoUrlInput"
                 class="retro-select"
-                placeholder="Oppure URL/percorso foto (separati da virgola)..."
+                placeholder="oppure URL/percorso foto (separati da virgola)..."
               />
               <button type="button" id="createGalleryBtn" class="retro-btn green-accent">+ CREA GALLERIA</button>
               <button type="button" id="resetGalleriesBtn" class="retro-btn small-btn">RESET DEFAULT</button>
@@ -303,7 +303,7 @@
                 <button type="button" class="retro-btn small-btn dpad-btn" data-dir="down">▼</button>
                 <button type="button" class="retro-btn small-btn dpad-btn" data-dir="right">▶</button>
               </div>
-              <p class="helper-text">Usa i tasti freccia, i pulsanti o lo swipe sul gioco.</p>
+              <p class="helper-text">usa i tasti freccia, i pulsanti o lo swipe sul gioco.</p>
             </div>
 
             <!-- Game 2: Pou Retro -->
@@ -348,7 +348,7 @@
             <span class="win-tag">SAVED</span>
           </div>
           <div class="panel-body">
-            <p class="helper-text">Resta salvato qui sul dispositivo e puoi eliminare qualsiasi nota quando vuoi.</p>
+            <p class="helper-text">resta salvato qui sul dispositivo e puoi eliminare qualsiasi nota quando vuoi.</p>
 
             <div id="dyStats" class="dy-stats"></div>
 
@@ -438,14 +438,14 @@
                   type="text"
                   id="todoInput"
                   class="retro-select"
-                  placeholder="Cosa devi fare?"
+                  placeholder="cosa devi fare?"
                   autocomplete="off"
                 />
                 <textarea
                   id="todoNote"
                   rows="2"
                   class="retro-textarea"
-                  placeholder="Appunto / dettagli (opzionale)..."
+                  placeholder="appunto / dettagli (opzionale)..."
                 ></textarea>
                 <div class="todo-dates">
                   <label class="helper-text" style="margin: 0"
@@ -470,8 +470,7 @@
                 </button>
               </div>
               <p class="helper-text" style="margin-top: 8px">
-                le attività con data si possono salvare in calendario (.ics o Google Calendar): se Notion Calendar è
-                collegato al tuo calendario, le vedi anche lì.
+                le attività con data si possono salvare in calendario (.ics o google calendar): se hai collegato notion al calendario di google le vedrai anche li.
               </p>
             </div>
 
@@ -664,7 +663,7 @@
                 class="retro-btn full-width rg-dl"
                 >♪ converti file
               </a>
-              <a href="https://snapany.com" target="_blank" rel="noopener noreferrer" class="retro-btn full-width rg-dl"
+              <a href="https://mp3cow.com/" target="_blank" rel="noopener noreferrer" class="retro-btn full-width rg-dl"
                 >♪ converti URL (yt) in mp3
               </a>
               <p id="ringStatus" class="helper-text rg-status" role="status"></p>
@@ -673,19 +672,19 @@
                 <div class="rg-result-title">♪ SUONERIA PRONTA</div>
                 <audio id="ringResultAudio" controls class="rg-audio"></audio>
                 <button type="button" id="ringShareBtn" class="retro-btn pink-accent full-width">
-                  📲 SALVA SU IPHONE (come suoneria)
+                   SALVA SU IPHONE (come suoneria)
                 </button>
                 <a id="ringDownload" class="retro-btn full-width rg-dl" download>⬇ SCARICA IL FILE</a>
                 <ol class="rg-steps" id="ringSteps">
                   <li>
-                    premi <b>SALVA SU IPHONE</b> e scegli <b>Salva su File</b> (o direttamente <b>GarageBand</b>).
+                    premi <b>SALVA SU IPHONE</b> e scegli <b>salva su file</b> (o direttamente <b>garageBand</b>).
                   </li>
-                  <li>apri <b>GarageBand</b> → crea un brano vuoto → importa l'audio dal menu loop → <b>File</b>.</li>
+                  <li>apri <b>garageBand</b> → crea un brano vuoto → importa l'audio dal menu loop → <b>file</b>.</li>
                   <li>
-                    nella lista dei brani tieni premuto il progetto → <b>Condividi</b> → <b>Suoneria</b> →
-                    <b>Esporta</b>.
+                    nella lista dei brani tieni premuto il progetto → <b>condividi</b> → <b>suoneria</b> →
+                    <b>esporta</b>.
                   </li>
-                  <li>tocca <b>Usa suono come…</b> → <b>Suoneria standard</b> (o assegnala a un contatto).</li>
+                  <li>tocca <b>usa suono come…</b> → <b>Suoneria standard</b> (o assegnala a un contatto).</li>
                 </ol>
               </div>
             </div>
@@ -751,8 +750,8 @@
               <button type="button" id="removeCurrentPhotoBtn" class="retro-btn small-btn">RIMUOVI FOTO ATTUALE</button>
             </div>
 
-            <input type="text" id="editGalleryTitleInput" class="retro-select" placeholder="Titolo galleria..." />
-            <input type="text" id="editGalleryDateInput" class="retro-select" placeholder="Periodo / data..." />
+            <input type="text" id="editGalleryTitleInput" class="retro-select" placeholder="titolo galleria..." />
+            <input type="text" id="editGalleryDateInput" class="retro-select" placeholder="periodo / data..." />
             <textarea
               id="editGalleryDescInput"
               rows="2"

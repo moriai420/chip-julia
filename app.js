@@ -1964,46 +1964,6 @@ const EGG_MESSAGES = {
   };
 
   // --- OPEN WHEN ---
-  const list = $("owList");
-  if (list) {
-    const opened = get("nfc_openwhen_v1", {});
-    OPEN_WHEN.forEach((it) => {
-      const locked = it.unlock && new Date() < new Date(it.unlock + "T00:00:00");
-      const div = document.createElement("div");
-      div.className = "ow-item" + (locked ? " locked" : "") + (opened[it.id] && !locked ? " open" : "");
-      const head = document.createElement("button");
-      head.type = "button";
-      head.className = "ow-head";
-      const t = document.createElement("span");
-      t.textContent = it.label;
-      const st = document.createElement("span");
-      const upd = () =>
-        (st.textContent = locked
-          ? "🔒 " + new Date(it.unlock).toLocaleDateString("it-IT")
-          : div.classList.contains("open")
-            ? "✉ aperta"
-            : "✉ apri");
-      head.append(t, st);
-      const body = document.createElement("div");
-      body.className = "ow-body";
-      body.textContent = it.text;
-      head.addEventListener("click", () => {
-        if (locked) {
-          head.classList.add("shake");
-          setTimeout(() => head.classList.remove("shake"), 500);
-          if (navigator.vibrate) navigator.vibrate(30);
-          return;
-        }
-        div.classList.toggle("open");
-        opened[it.id] = true;
-        set("nfc_openwhen_v1", opened);
-        upd();
-      });
-      div.append(head, body);
-      list.appendChild(div);
-      upd();
-    });
-  }
 
   // --- BISCOTTO (una frase diversa ogni giorno, uguale per tutto il giorno) ---
   const cookie = $("cookieBtn"),

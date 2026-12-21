@@ -31,7 +31,9 @@
     { s: '[data-box="sites"]', tab: "box", box: "sites", t: "sites", d: "salva i link ai siti che usi di più." },
     { s: '[data-box="places"]', tab: "box", box: "places", t: "luoghi", d: "le mappe e i posti da visitare." },
     { s: '[data-box="suonerie"]', tab: "box", box: "suonerie", t: "suonerie", d: "scegli un audio, tagliane un pezzo e crea la tua suoneria." },
-    { s: "#dmFab, #dailyMemeBtn", t: "daily meme", d: "il meme del giorno." },
+    { s: "#sdMain", t: "extra", d: "il tasto in basso a destra: toccalo per aprire daily meme, genshin e style." },
+    { s: "#dmFab, #dailyMemeBtn", dial: true, t: "daily meme", d: "il meme del giorno, con audio e descrizione." },
+    { s: ".gi-link-btn", dial: true, t: "genshin", d: "apre il genshin tracker in una nuova scheda." },
     { s: "#petGifBox", t: "mascotte", d: "la tua gif: col tasto ✎ la cambi." },
     { s: ".rm-icon", t: "read-me.exe", d: "la guida completa: la rileggi quando vuoi, e da lì puoi rifare questo tour." },
     { t: "fatto! ♥", d: "ora è tutto tuo. buon divertimento." },
@@ -48,6 +50,7 @@
 .tour-foot button{font:inherit;font-size:11px;cursor:pointer;padding:6px 10px;background:var(--pink,#a98bec);color:#fff;border:2px solid var(--border-dark,#3b2f63);border-radius:7px}
 #tourArrow{position:absolute;font-size:34px;line-height:1;color:var(--pink,#a98bec);text-shadow:2px 2px 0 var(--border-dark,#3b2f63),0 0 10px #fff;pointer-events:none;animation:tourBob .8s ease-in-out infinite alternate}
 @keyframes tourBob{to{margin-top:6px}}
+body.tour-on #speedDial>*{animation:none!important}
 @media (prefers-reduced-motion:reduce){#tourArrow{animation:none}}`;
 
   let root, list, i = 0, startTab;
@@ -59,7 +62,8 @@
     if (box) $(`[data-box="${box}"]`)?.click();
   };
   const menu = (open) => { const m = $("#starMenuPanel"); if (m) m.hidden = !open; };
-  const prepare = (step) => { openTab(step.tab, step.box); menu(!!step.menu); };
+  const dial = (open) => { const d = $("#speedDial"); if (d && d.classList.contains("open") !== open) $("#sdMain")?.click(); };
+  const prepare = (step) => { openTab(step.tab, step.box); menu(!!step.menu); dial(!!step.dial); };
 
   function paint(dir = 1) {
     // salta i passi che in questo sito non esistono
@@ -117,6 +121,7 @@
       if (a === "skip") end(); else go(a === "back" ? -1 : 1);
     });
     document.body.appendChild(root);
+    document.body.classList.add("tour-on");
     document.addEventListener("keydown", key);
     addEventListener("resize", resize);
     paint(1);
@@ -125,10 +130,12 @@
   function end() {
     set("1");
     menu(false);
+    dial(false);
     openTab(startTab);
     document.removeEventListener("keydown", key);
     removeEventListener("resize", resize);
     root?.remove();
+    document.body.classList.remove("tour-on");
     root = null;
     scrollTo(0, 0);
   }

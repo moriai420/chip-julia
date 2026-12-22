@@ -440,6 +440,10 @@
                 <button type="button" id="saveDiaryBtn" class="retro-btn green-accent">salva nota</button>
                 <button type="button" id="dyCancelBtn" class="retro-btn" hidden>annulla</button>
                 <button type="button" id="exportDiaryBtn" class="retro-btn pink-accent">esporta .txt</button>
+                <button type="button" id="exportBackupBtn" class="retro-btn">⬇ backup completo</button>
+                <button type="button" id="importBackupBtn" class="retro-btn">⬆ importa backup</button>
+                <input type="file" id="importBackupFile" accept="application/json,.json" hidden />
+                <p id="prefMsg" class="helper-text"></p>
               </div>
             </div>
 
@@ -902,7 +906,7 @@
     <script src="extras/extras.js?v=7"></script>
     <script src="readme/readme.js?v=11"></script>
     <script src="aura/ui-ja.js"></script>
-    <script src="aura/diario-foto.js"></script>
+    <script src="aura/diario-foto.js?v=2"></script>
     <script src="app.js?v=3"></script>
     <script src="aura/star-features.js?v=17"></script>
     <script src="aura/tutorial.js?v=3"></script>
@@ -951,5 +955,6 @@
   })();
 </script>
 
+<script src="aura/backup.js"></script>
 </body>
 </html>

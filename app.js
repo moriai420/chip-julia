@@ -492,6 +492,35 @@ if (mp3Seek && audio) {
   });
 }
 
+// Se la copertina non si carica: torna a quella originale, altrimenti scrive quale file manca
+TRACKS.forEach((t) => {
+  t.defaultCover = t.cover;
+});
+const coverFallback = document.querySelector(".mp3-disc-fallback");
+function canLoadImage(url) {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.onload = () => resolve(true);
+    img.onerror = () => resolve(false);
+    img.src = url;
+  });
+}
+if (mp3Cover) {
+  mp3Cover.addEventListener("error", () => {
+    const track = TRACKS[currentTrackIdx];
+    const src = mp3Cover.getAttribute("src") || "";
+    if (track && track.defaultCover && src !== track.defaultCover) {
+      mp3Cover.style.display = "block";
+      mp3Cover.src = track.defaultCover;
+    } else if (coverFallback) {
+      coverFallback.textContent = `manca: ${src.split("/").pop()}`;
+    }
+  });
+  mp3Cover.addEventListener("load", () => {
+    if (coverFallback) coverFallback.textContent = "GIF / CD";
+  });
+}
+
 loadTrack(0, false);
 
 // ==========================================
@@ -542,8 +571,12 @@ async function loadCustomTracks() {
   }
   for (const t of TRACKS) {
     if (!t.custom && overrides[t.id]) {
-      t.cover = await resolveRef(overrides[t.id]);
-      t.coverRef = overrides[t.id];
+      // se il file salvato sul dispositivo non c'è più, resta la copertina originale
+      const url = await resolveRef(overrides[t.id]);
+      if (url) {
+        t.cover = url;
+        t.coverRef = overrides[t.id];
+      }
     }
   }
   renderTrackList();
@@ -568,6 +601,11 @@ if (addTrackBtn) {
     const file = newTrackFileInput.files[0];
     if (!file) return flash(trackMsg, "scegli prima un file audio ♪");
     addTrackBtn.disabled = true;
+    const link = newTrackCoverUrlInput.value.trim();
+    if (!newTrackCoverFileInput.files[0] && link && !(await canLoadImage(link))) {
+      addTrackBtn.disabled = false;
+      return flash(trackMsg, "il link della copertina non è un'immagine diretta", 5000);
+    }
     const created = [];
     try {
       const audioRef = await storeBlob("au", file);
@@ -623,6 +661,10 @@ if (saveTrackCoverBtn) {
     const url = editTrackCoverUrlInput.value.trim();
     if (!file && !url) return flash(trackMsg, "scegli un'immagine o incolla un link");
     saveTrackCoverBtn.disabled = true;
+    if (!file && !(await canLoadImage(url))) {
+      saveTrackCoverBtn.disabled = false;
+      return flash(trackMsg, "il link non è un'immagine diretta (deve aprire solo la gif)", 5000);
+    }
     try {
       const newRef = file ? await storeBlob("cv", await fileToImageBlob(file, 800)) : url;
       const oldRef = track.coverRef;
